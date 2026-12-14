@@ -353,13 +353,20 @@ button:focus-visible,input:focus-visible{outline:3px solid #efb545;outline-offse
  #game .actions button{font-size:11px;padding:2px 6px}
  #game .status,#game .status.retry{font-size:11px}
 }
+
+.musicSwitch{pointer-events:auto;min-height:0;width:38px;height:38px;background:#155579;color:#fff5bc;border:2px solid #ffebaa;border-radius:50%;font: bold 20px/1 system-ui;padding:0;cursor:pointer}
+.musicSwitch[aria-pressed=false]{color:#fff;text-decoration:line-through;background:#625b5a}
+#start .musicSwitch{position:absolute;z-index:4;top:15px;left:60px}
+#game .musicSwitch{width:32px;height:32px;margin-left:4px;vertical-align:middle;font-size:16px}
+@media(max-width:780px){#start .musicSwitch{top:5px;right:42px;left:auto;width:32px;height:32px}}
+@media(max-height:520px),(max-width:360px){#game .musicSwitch{width:27px;height:27px}}
 </style>
 </head>
 <body>
 <section id="start">
  <div class="startCard">
   <header class="welcome">
-   <button class="mute" type="button"></button><div class="mast"><div class="expedition">★　王 城 探 險 隊　★</div><h1>面積<span>迷宮</span></h1><p>闖過五個路口，帶著寶藏回王城！</p></div>
+   <button class="mute" type="button"></button><button class="musicSwitch" type="button"></button><div class="mast"><div class="expedition">★　王 城 探 險 隊　★</div><h1>面積<span>迷宮</span></h1><p>闖過五個路口，帶著寶藏回王城！</p></div>
    <img class="cover" src="封面.jpg" alt="小橙和小晴在王城入口等你">
    <details class="guide"><summary>公式小抄</summary><ul class="learningTargets"><li><b>三角形</b><span>底 × 高 ÷ 2</span></li><li><b>平行四邊形</b><span>底 × 垂直高</span></li><li><b>梯形</b><span>（上底＋下底）× 高 ÷ 2</span></li></ul></details>
   </header>
@@ -379,7 +386,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #efb545;outline-offse
 <main id="game">
  <section class="scene">
   <canvas id="world"></canvas>
-  <header class="hud"><div class="brand"><button class="mute" type="button"></button> 王城探險隊</div><div id="seatBadge" class="badge"></div><div id="questionBadge" class="badge"></div><div id="lifeBadge" class="badge hearts"></div><div id="scoreBadge" class="badge">⭐ 0</div><div id="timeBadge" class="badge">⏱ 00:00</div></header>
+  <header class="hud"><div class="brand"><button class="mute" type="button"></button><button class="musicSwitch" type="button"></button> 王城探險隊</div><div id="seatBadge" class="badge"></div><div id="questionBadge" class="badge"></div><div id="lifeBadge" class="badge hearts"></div><div id="scoreBadge" class="badge">⭐ 0</div><div id="timeBadge" class="badge">⏱ 00:00</div></header>
   <section id="questionCard" class="questionCard hidden" aria-live="polite">
    <div class="questionHead"><strong id="questionTitle"></strong><span id="progressText"></span></div><div class="progress"><i id="progressFill"></i></div>
    <div class="questionBody"><div id="diagram" class="diagram"></div><h2 id="prompt" class="prompt"></h2></div>
@@ -521,7 +528,7 @@ function startGame(){
  $("modalShade").classList.add("hidden");$("start").style.display="none";$("game").style.display="block";
  $("explain").classList.add("hidden");$("roads").innerHTML="";$("prompt").textContent="";$("diagram").innerHTML="";$("questionCard").classList.add("hidden");
  setStatus("正在前往第一個路口，準備好解開謎題了嗎？");$("sceneTag").textContent="王城入口";$("confirm").disabled=true;$("hint").disabled=false;
- setHud();resize();lastTime=null;draw();frameId=requestAnimationFrame(tick);
+ setHud();resize();syncMusic();lastTime=null;draw();frameId=requestAnimationFrame(tick);
 }
 function showQuestion(){
  document.querySelector(".sidePanel").scrollTop=0;$("questionCard").scrollTop=0;
@@ -792,7 +799,7 @@ function reviewEntry(row){
 }
 function finish(win){
  if(['won','lost'].includes(game.phase))return;
- game.phase=win?'won':'lost';held.clear();
+ game.phase=win?'won':'lost';syncMusic();held.clear();
  $("game").classList.remove('blocked');$("questionCard").classList.add("hidden");$("roads").innerHTML="";
  $("hint").disabled=true;$("confirm").disabled=true;
  const records=readLeaderboard();
@@ -810,7 +817,7 @@ function finish(win){
  (win?'<h3>本機通關榜</h3><table><thead><tr><th>名次</th><th>探險家</th><th>關卡</th><th>分數</th><th>時間</th></tr></thead><tbody>'+ranks+'</tbody></table>':'<button id="retryAfter" class="continueGame">再挑戰一次</button>')+'</section>';
  for(const row of game.wrong)$('practiceList').append(reviewEntry(row));
  shade.classList.remove("hidden");
- $("playAgain").onclick=()=>{held.clear();game=null;shade.classList.add("hidden");$("game").style.display="none";$("start").style.display="grid";$("hint").disabled=false;renderLevelSelector();showWallet()};
+ $("playAgain").onclick=()=>{held.clear();game=null;syncMusic();shade.classList.add("hidden");$("game").style.display="none";$("start").style.display="grid";$("hint").disabled=false;renderLevelSelector();showWallet()};
  if(win){celebrate(selectedLevel===LEVELS.length-1);fireworks()}
  else{
   $("retryLevel").onclick=$("retryAfter").onclick=startGame;
@@ -943,31 +950,41 @@ function drawCourtyard(){
 }
 const laneColors=['#166a9a','#287250','#a64031'];
 function drawSign(pos,i){
- const {a,s,number,width}=roadSign(pos,i);
+ const {a,s,lines,width,height,font}=roadSign(pos,i);
  ctx.save();ctx.translate(a.x,a.y);ctx.scale(s,s);
  roundRect(-4,0,8,49,3,'#864821');
- roundRect(-width/2,-43,width,54,12,'#804322');
- roundRect(-width/2,-46,width,53,12,game.selected===i?'#ffcd47':'#fff6d7');
- roundRect(3-width/2,-43,width-6,47,10,game.stages[game.q].branches[i].tried?'#79675f':laneColors[i]);
- ctx.fillStyle='white';ctx.textAlign='center';ctx.font='900 18px system-ui';ctx.fillText(H<650&&game.stages[game.q].branches[i].tried?'↶ '+LETTERS[i]:['↖ A','↑ B','C ↗'][i],0,-24);
- ctx.font='900 21px system-ui';ctx.fillText(number,0,-3);
+ roundRect(-width/2,3-height,width,height+8,12,'#804322');
+ roundRect(-width/2,-height,width,height+7,12,game.selected===i?'#ffcd47':'#fff6d7');
+ roundRect(3-width/2,3-height,width-6,height+1,10,game.stages[game.q].branches[i].tried?'#79675f':laneColors[i]);
+ ctx.fillStyle='white';ctx.textAlign='center';ctx.font='900 18px system-ui';ctx.fillText(H<650&&game.stages[game.q].branches[i].tried?'↶ '+LETTERS[i]:['↖ A','↑ B','C ↗'][i],0,18-height);
+ ctx.font='800 '+font+'px system-ui';
+ lines.forEach((line,j)=>ctx.fillText(line,0,-3-(lines.length-1-j)*(font+2),width-12));
  if(H>=650&&game.stages[game.q].branches[i].tried){
-  roundRect(-32,-69,64,23,8,'#733429');ctx.fillStyle='white';ctx.font='bold 14px system-ui';ctx.fillText('↶ 走過',0,-52)
+  roundRect(-32,-height-23,64,23,8,'#733429');ctx.fillStyle='white';ctx.font='bold 14px system-ui';ctx.fillText('↶ 走過',0,-height-6)
  }
  ctx.restore();
 }
-function avatarSize(){return Math.min(H*.265,Math.max(58,(sceneProjection().feet-fieldTop-56)*.99),Math.max(139*scale()*(H<=520?.86:1),Math.min(178,W*.37)))}
+function avatarSize(){return Math.min(H*.265,Math.max(58,(sceneProjection().feet-fieldTop-(qNow().answers.some(v=>/[，變]/.test(v))?72:56))*.99),Math.max(139*scale()*(H<=520?.86:1),Math.min(178,W*.37)))}
 function roadSign(pos,i){
- const a=project(pos.x,pos.z,62),values=qNow().answers[i].match(/[0-9.]+/g)||[];
- const number=values.slice(0,2).join('、')||LETTERS[i];
- const s=Math.min(H<=520?.83:1.23,Math.max(.81,scale()*a.size)),width=number.length>4?102:78;
- a.x=clamp(a.x,width*s/2+6,W-width*s/2-6);
+ const a=project(pos.x,pos.z,62),answer=qNow().answers[i];
+ // Preserve all characters, including units and punctuation.
+ const cut=answer.includes('，')?answer.indexOf('，')+1:answer.includes('變')?answer.indexOf('變'):0;
+ const lines=cut?[answer.slice(0,cut),answer.slice(cut)]:[answer];
+ const s=Math.min(H<=520?.83:1.23,Math.max(.85,scale()*a.size));
+ const font=lines.length===1?(answer.length<=4?20:17):16;
+ const height=lines.length===1?46:61;
+ const slot=Math.min((W-12)/3,Math.max(108*s,scale()*152));
+ const width=Math.min(slot/s-6,lines.length===1?(answer.length<=4?82:113):148);
+ const center=project(game.stages[game.q].node.x,pos.z).x;
+ const margin=6+slot/2,mid=clamp(center,margin+slot,W-margin-slot);
+ a.x=i===0?clamp(a.x,margin,mid-slot):i===2?clamp(a.x,mid+slot,W-margin):mid;
  const feet=project(game.player.x,game.player.z),size=avatarSize()*feet.size;
  const clearance=clamp((size*.33+width*s/2+22-Math.abs(a.x-feet.x))/22,0,1);
  a.y=mix(a.y,Math.min(a.y,feet.y-size*.91-14),clearance);
  const tried=game.stages[game.q].branches[i].tried;
- a.y=Math.max(a.y,fieldTop+(tried&&H>=650?69:46)*s+6);
- return {a,s,number,width};
+ const topY=height+(tried&&H>=650?23:0);
+ a.y=Math.max(a.y,fieldTop+topY*s+6);
+ return {a,s,lines,width,font,height,topY};
 }
 function drawTrap(branch){
  if(!branch.revealed)return;
@@ -1033,7 +1050,60 @@ for(let g=0;g<2;g++){
   const image=new Image();image.src='scenery/'+name+'.png';sprites[name]=image
  }
 }
-let audioCtx,bus,muted=false;
+let audioCtx,bus,muted=false,musicBus,musicSource,loopBuffer;
+let musicOff=stored("mazeMusicOff")==="yes";
+// Original 16-bar theme. Write note tails across the loop boundary for a seamless repeat.
+function makeMusic(ctx){
+ const rate=24000,beat=60/90,bar=beat*4;
+ const buf=ctx.createBuffer(1,Math.round(16*bar*rate),rate),data=buf.getChannelData(0);
+ function pluck(key,start,duration,gain,wood=false){
+  if(!key)return;
+  const hz=440*2**((key-69)/12),w=2*Math.PI*hz/rate,n=Math.ceil(duration*rate),offset=Math.round(start*rate);
+  for(let i=0;i<n;i++){
+   const t=i/rate,u=i/n,x=i*w;
+   const env=Math.min(1,t/(wood?.014:.042))*Math.exp(-4.6*u)*Math.min(1,(1-u)*12);
+   const tone=Math.sin(x)+(wood?.25:.11)*Math.sin(2*x)*Math.exp(-7*u)+.05*Math.sin(3*x);
+   data[(offset+i)%data.length]+=gain*env*tone
+  }
+ }
+ const chords=[[48,55,64,69],[43,55,59,62],[45,52,60,64],[41,53,57,60],[48,55,60,64],[45,52,60,64],[50,57,60,65],[43,55,59,62]];
+ const melody=[
+ [76,0,79,81,0,79,0,0],[74,0,0,76,79,0,0,0],[72,0,76,0,81,0,79,76],[77,0,0,0,76,0,72,0],
+ [0,0,72,74,76,0,79,0],[81,0,0,79,76,0,0,0],[74,0,77,0,76,74,0,0],[71,0,74,0,0,0,0,0],
+ [79,0,76,0,72,0,74,76],[74,0,0,71,67,0,0,0],[69,0,72,76,0,79,76,0],[77,0,0,76,72,0,0,0],
+ [76,0,79,0,84,0,83,79],[81,0,76,0,72,0,0,0],[74,0,77,0,76,0,74,0],[72,0,0,0,0,0,0,0]
+ ];
+ melody.forEach((line,j)=>{
+  const chord=j===15?chords[0]:chords[j%8],at=j*bar;
+  pluck(chord[0],at,bar,.21);
+  [1,2,3,2].forEach((v,k)=>pluck(chord[v],at+beat*(k+.47),1.42,.115));
+  line.forEach((pitch,k)=>{
+   const t=at+beat*(k*.5+(k%2?.043:0));
+   pluck(pitch,t,1.12,.226,true);pluck(pitch,t+.21,.82,.033,true)
+  })
+ });
+ return buf
+}
+function syncMusic(){
+ const active=audioCtx&&bus&&!muted&&!musicOff&&!document.hidden&&game&&!['won','lost'].includes(game.phase);
+ if(!active){
+  if(musicSource){
+   const now=audioCtx.currentTime;
+   musicBus.gain.cancelScheduledValues(now);musicBus.gain.setTargetAtTime(0,now,.035);
+   musicSource.stop(now+.2);musicSource=null
+  }
+  return
+ }
+ if(musicSource)return;
+ loopBuffer??=makeMusic(audioCtx);
+ musicSource=audioCtx.createBufferSource();musicSource.buffer=loopBuffer;musicSource.loop=true;
+ musicBus=audioCtx.createGain();musicBus.gain.value=0;
+ musicBus.gain.setTargetAtTime(.31,audioCtx.currentTime,.26);
+ musicSource.connect(musicBus);musicBus.connect(bus);musicSource.start()
+}
+document.addEventListener('visibilitychange',syncMusic);
+window.addEventListener('pagehide',()=>{if(musicSource){musicSource.stop();musicSource=null}});
+window.addEventListener('pageshow',syncMusic);
 try{muted=localStorage.getItem('mazeMute')==='yes'}catch{}
 function enableAudio(){
  if(muted)return;
@@ -1069,10 +1139,15 @@ function sound(name){
  })
 }
 function audioUI(){
+ document.querySelectorAll('.musicSwitch').forEach(el=>{
+  el.textContent='♫';el.title=musicOff?'開啟背景音樂':'關閉背景音樂';
+  el.setAttribute('aria-label',el.title);el.setAttribute('aria-pressed',String(!musicOff));
+  el.onclick=()=>{musicOff=!musicOff;saveLocal('mazeMusicOff',musicOff?'yes':'no');enableAudio();syncMusic();audioUI()}
+ });
  document.querySelectorAll('.mute').forEach(el=>{
-  el.textContent=muted?'🔇':'🔊';el.title=muted?'開啟遊戲音效':'關閉遊戲音效';el.setAttribute('aria-label',el.title);
+  el.textContent=muted?'🔇':'🔊';el.title=muted?'開啟全部聲音':'全部靜音';el.setAttribute('aria-label',el.title);
   el.onclick=()=>{muted=!muted;try{localStorage.setItem('mazeMute',muted?'yes':'no')}catch{}
-   enableAudio();if(bus)bus.gain.value=muted?0:.28;audioUI();sound('pick')}
+   enableAudio();if(bus)bus.gain.value=muted?0:.28;syncMusic();audioUI();sound('pick')}
  })
 }
 audioUI();
@@ -1322,9 +1397,9 @@ function nearestRoadFromScreen(e){
  const branches=game.stages[game.q].branches;
  const boards=branches.map((b,i)=>roadSign(b.sign,i));
  let hit=-1,nearestBoard=Infinity;
- boards.forEach(({a,s,width},i)=>{
+ boards.forEach(({a,s,width,topY},i)=>{
   const dx=Math.abs(x-a.x);
-  if(dx<=width*s/2&&y>=a.y-46*s&&y<=a.y+11*s&&dx<nearestBoard){
+  if(dx<=width*s/2&&y>=a.y-topY*s&&y<=a.y+11*s&&dx<nearestBoard){
    hit=i;nearestBoard=dx;
   }
  });
@@ -1346,10 +1421,10 @@ document.querySelectorAll(".avatar").forEach(b=>b.addEventListener("click",()=>{
 $("confirm").addEventListener("click",confirmChoice);
 $("hint").addEventListener("click",()=>{if(game&&game.phase==="choice")setStatus("💡 提示："+qNow().hint,"retry")});
 $("explain").addEventListener("click",()=>{if(game&&game.phase==="choice")showGuide()});
-$("restart").addEventListener("click",()=>{held.clear();game=null;$("modalShade").classList.add("hidden");$("game").style.display="none";$("questionCard").classList.add("hidden");$("start").style.display="grid"});
+$("restart").addEventListener("click",()=>{held.clear();game=null;syncMusic();$("modalShade").classList.add("hidden");$("game").style.display="none";$("questionCard").classList.add("hidden");$("start").style.display="grid"});
 $("world").addEventListener("pointerdown",e=>{if(game&&game.phase==="choice"&&!game.guiding)nearestRoadFromScreen(e)});
 document.addEventListener("keydown",e=>{
- if(e.target.closest?.(".mute")&&(e.key==="Enter"||e.key===" "))return;
+ if(e.target.closest?.(".mute,.musicSwitch")&&(e.key==="Enter"||e.key===" "))return;
  if(!game||game.phase==="won"||game.phase==="lost"||!$("modalShade").classList.contains("hidden"))return;
  const k=e.key.toLowerCase();
  if(["arrowup","arrowdown","arrowleft","arrowright","w","a","s","d"].includes(k)){e.preventDefault();held.add(({arrowup:"up",arrowdown:"down",arrowleft:"left",arrowright:"right"})[k]||k)}
