@@ -360,6 +360,67 @@ button:focus-visible,input:focus-visible{outline:3px solid #efb545;outline-offse
 #game .musicSwitch{width:32px;height:32px;margin-left:4px;vertical-align:middle;font-size:16px}
 @media(max-width:780px){#start .musicSwitch{top:5px;right:42px;left:auto;width:32px;height:32px}}
 @media(max-height:520px),(max-width:360px){#game .musicSwitch{width:27px;height:27px}}
+.walletRow{display:flex;align-items:center;gap:8px;margin-top:6px}
+#start #wallet{flex:1;line-height:1.4;margin:0;font-size:13px}
+#openShop{white-space:nowrap;padding:6px 12px;background:linear-gradient(#7950b1,#59338e);color:white;border:2px solid #ffcd69;box-shadow:0 3px #422166;min-height:40px;font-size:15px}
+#openShop:hover{filter:brightness(1.14)}
+#boutique{padding:0;border-radius:26px;border:4px solid #ffd180;width:min(915px,96vw);max-width:96vw;max-height:96dvh;background:#fff8e7;color:#62331d;box-shadow:0 12px 62px #26152b88;overscroll-behavior:contain}
+#boutique::backdrop{background:#15203ec4;backdrop-filter:blur(5px)}
+.shopBar,.categories,.purchase,.mirrorControls{display:flex;align-items:center;gap:9px}
+.shopBar{background:linear-gradient(#206195,#153e6d);padding:12px 20px;color:#ffebac;position:sticky;top:0;z-index:2}
+.shopBar h2{margin:0 auto 0 0;white-space:nowrap;font-size:24px;letter-spacing:2px}
+#customer{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:30%;color:#fff}
+#gold{padding:7px 14px;white-space:nowrap;background:#102e55;border-radius:22px}
+#boutique button{min-height:39px;background:#f8e6c6;color:#69381c;font-size:15px;padding:7px 10px}
+#boutique #leaveShop{border-radius:50%;background:#fff2cc;min-width:39px}
+.shopLayout{display:grid;grid-template-columns:40% 60%}
+.mirror{text-align:center;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(#bfe3ff,#fff1c5);min-width:0}
+.platform{background:linear-gradient(#fff0 72%,#fff1c5),url("scenery/castle-courtyard-portrait.jpg") center 60%/cover;display:grid;place-items:center;flex:1}
+#tryOn{display:block;width:100%;max-height:52dvh;object-fit:contain}
+.mirrorControls{justify-content:center;padding:10px;background:#fff1c5}
+#boutique .mirrorControls button{background:#fffdf5;border:1px solid #eac77a;color:#345473}
+#equipped{font-size:13px;min-height:43px;margin:0;padding:0 9px 8px;background:#fff1c5;line-height:1.5}
+.shelves{min-width:0;padding:18px}
+.categories button,.purchase button{flex:1}
+#boutique .categories button[aria-pressed=true]{background:#146c6b;color:#fff}
+#wares{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0}
+#boutique .ware{background:#fffdf7;border:2px solid #edd5ac;padding:5px;display:grid;place-items:center;line-height:1.45;gap:1px}
+#boutique .ware:hover{border-color:#de9226}
+#boutique .ware[aria-pressed=true]{background:#fff0b5;border-color:#ec8a16;box-shadow:0 3px #ce751e}
+.ware img{width:100%;height:clamp(60px,11dvh,106px);object-fit:contain}
+.ware span{color:#215a65;font-size:13px;font-weight:800}
+.checkout{border-top:2px dashed #ebcfa2;padding-top:12px;font-size:14px;line-height:1.6}
+#itemName{font-size:17px}
+.purchase{margin:9px 0 6px}
+#boutique #buy{background:#b4411c;color:white;font-size:17px;min-height:44px}
+#boutique #buy:disabled{opacity:1;color:#704525;background:#ead6b5}
+#notice{font-size:13px;color:#226055}
+.prizeArt .winnerGear{position:absolute;height:80%;bottom:1%;left:50%;transform:translateX(-50%);filter:drop-shadow(0 5px 3px #793c1e47)}
+@media(prefers-reduced-motion:no-preference){.prizeArt .winnerGear{animation:cheer .56s ease-in-out 2}}
+@media(max-width:690px){
+ .shopLayout{display:block}
+ .shopBar{padding:7px;gap:5px}.shopBar h2{font-size:18px;letter-spacing:0}
+ #customer{font-size:12px;max-width:21%}#gold{font-size:13px;padding:5px 7px}
+ .mirror{display:grid;grid-template-columns:55% 45%;background:#ffefcb}
+ .platform{grid-row:1/3}.mirrorControls{flex-direction:column;padding:6px;gap:5px}
+ #tryOn{height:clamp(138px,22dvh,207px)}
+ .shelves{padding:9px}
+ #boutique button{font-size:13px;padding:5px;min-height:36px}
+ .categories,.purchase{gap:5px}
+ #wares{gap:6px;margin:9px 0}
+ .ware img{height:clamp(40px,7dvh,72px)}
+ #boutique .ware{font-size:13px;line-height:1.3;padding:3px}
+ #equipped{font-size:11px}
+ .checkout{padding-top:6px;line-height:1.35}
+ .purchase{margin:5px 0}
+}
+@media(max-height:490px) and (orientation:landscape){
+ .shopLayout{display:grid;grid-template-columns:36% 64%}
+ .mirror{display:flex;position:sticky;top:60px;align-self:start}
+ .platform{width:100%}#tryOn{height:43dvh}
+ .mirrorControls{flex-direction:row}.shelves{padding:8px}
+ .ware img{height:47px}.shopBar{padding:6px 12px}
+}
 </style>
 </head>
 <body>
@@ -374,7 +435,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #efb545;outline-offse
    <h2>選擇探險家</h2>
    <label class="label" for="seat">探險家名字</label><input id="seat" maxlength="16" placeholder="輸入名字或座號（選填）" autocomplete="off">
    
-   <div id="wallet"></div><div class="avatars"><button type="button" class="avatar" data-avatar="0" aria-pressed="true"><img src="scenery/kid004.png?v=4">小橙</button><button type="button" class="avatar" data-avatar="1" aria-pressed="false"><img src="scenery/kid104.png?v=4">小晴</button></div>
+   <div class="walletRow"><div id="wallet"></div><button type="button" id="openShop">♛ 王城商店</button></div><div class="avatars"><button type="button" class="avatar" data-avatar="0" aria-pressed="true"><img src="scenery/kid004.png?v=4">小橙</button><button type="button" class="avatar" data-avatar="1" aria-pressed="false"><img src="scenery/kid104.png?v=4">小晴</button></div>
    <span class="label">王城地圖　<small>連續 3 題一次答對就開寶箱</small></span>
    <div id="levelSelect" class="levelSelect" role="group" aria-label="選擇關卡"></div>
    <div class="introActions"><button id="startButton" class="introStart" type="submit">▶　開始冒險</button><button id="introHelp" type="button" aria-expanded="false">怎麼玩？</button></div>
@@ -396,6 +457,22 @@ button:focus-visible,input:focus-visible{outline:3px solid #efb545;outline-offse
  </section>
 </main>
 <div id="modalShade" class="modalShade hidden" role="dialog" aria-modal="true"></div>
+<dialog id="boutique" aria-labelledby="boutiqueTitle">
+ <header class="shopBar"><h2 id="boutiqueTitle">♛ 王城商店</h2><span id="customer"></span><strong id="gold"></strong><button id="leaveShop" aria-label="離開商店">✕</button></header>
+ <div class="shopLayout">
+  <section class="mirror">
+   <div class="platform"><canvas id="tryOn" width="400" height="370" aria-label="造型試穿預覽"></canvas></div>
+   <div class="mirrorControls"><button id="rotateHero"></button><button id="switchHero"></button></div>
+   <p id="equipped"></p>
+  </section>
+  <section class="shelves">
+   <nav class="categories"><button data-tab="gear">角色造型</button><button data-tab="pet">陪伴寵物</button><button data-tab="owned" id="collection">收藏</button></nav>
+   <div id="wares"></div>
+   <div class="checkout"><b id="itemName"></b><div id="itemDesc"></div><div class="purchase"><button id="cancelBuy" hidden>取消</button><button id="buy"></button></div><div id="notice" role="status"></div></div>
+  </section>
+ </div>
+</dialog>
+
 <script>
 "use strict";
 /* 題目集中在這裡，老師可以直接修改題目、答案、提示與解析。 */
@@ -488,15 +565,182 @@ function readLeaderboard(){
 }
 function playerName(){return $("seat").value.trim()||"小小探險家"}
 function coinKey(name){return "mazeCoinsV1:"+name}
-function balance(name){const n=Number(stored(coinKey(name)));return Number.isSafeInteger(n)&&n>=0?n:0}
+"use strict";
+const goods=[
+ {id:"cap",name:"星星探險帽",slot:"head",price:10,desc:"金黃帽簷搭配湖水綠緞帶。"},
+ {id:"pack",name:"星空背包",slot:"back",price:15,desc:"把星星背在身上。轉到背面看看！"},
+ {id:"specs",name:"魔法眼鏡",slot:"eyes",price:20,desc:"紫色圓框，兩側各有一顆小星星。"},
+ {id:"wings",name:"蝴蝶翅膀",slot:"back",price:30,desc:"薄荷藍與莓果粉的雙層蝶翼。"},
+ {id:"crown",name:"寶石皇冠",slot:"head",price:40,desc:"鑲著紅寶石和綠寶石的王城皇冠。"},
+ {id:"pip",name:"豆芽啾",slot:"pet",price:25,desc:"頭頂長出嫩芽的小雞，會蹦蹦跳跳跟著你。"},
+ {id:"mochi",name:"麻糬兔",slot:"pet",price:35,desc:"長耳朵的小飛兔，答對時會開心跳起來。"},
+ {id:"mint",name:"薄荷龍",slot:"pet",price:50,desc:"戴著星星的小綠龍，陪你探索每條小路。"}
+];
+const byId=new Map(goods.map(i=>[i.id,i]));
+const slotNames={head:"頭飾",eyes:"眼鏡",back:"背飾",pet:"夥伴"};
+const shopImages=new Map();
+function itemPic(id,dir){
+ const key=id+dir;
+ if(!shopImages.has(key)){
+  const image=new Image();image.src='scenery/shop/'+key+'.png';shopImages.set(key,image)
+ }
+ return shopImages.get(key)
+}
+function inventoryKey(name){return 'areaMazeShopV1:'+name}
+const volatileShop=new Map();
+function profile(name){
+ let data;
+ try{data=JSON.parse(volatileShop.get(name)||localStorage.getItem(inventoryKey(name))||'null')}catch{}
+ if(!data)data=JSON.parse(memory.get(inventoryKey(name))||'null');
+ const legacy=Number(stored(coinKey(name)));
+ const amount=data?.coins??legacy;
+ const owned=goods.filter(item=>Array.isArray(data?.owned)&&data.owned.includes(item.id)).map(item=>item.id);
+ const gear={};
+ for(const id of owned){
+  const slot=byId.get(id).slot;
+  if(data.gear?.[slot]===id)gear[slot]=id
+ }
+ return {coins:Number.isSafeInteger(amount)&&amount>=0?amount:0,owned,gear}
+}
+function writeProfile(name,data){
+ const key=inventoryKey(name),json=JSON.stringify(data);
+ // Store inventory, purchases and money together; never debit a second record.
+ try{localStorage.setItem(key,json);volatileShop.delete(name);memory.set(key,json);return true}
+ catch{volatileShop.set(name,json);memory.set(key,json);return false}
+}
+function outfit(c,base,gear,dir,headDir,x,y,w,h,pose=0){
+ function overlay(id,d){
+  if(!id)return;
+  const image=itemPic(id,d);if(!image.naturalWidth)return;
+  const f=6/4.78,move=pose?.012*Math.abs(Math.cos((pose-1)*Math.PI/4)):0;
+  c.drawImage(image,x+w*(1-f)/2,y+h*((1-f)/2+move),w*f,h*f)
+ }
+ if(base?.naturalWidth)c.drawImage(base,x,y,w,h);
+ overlay(gear.back,dir);
+ overlay(gear.head,headDir);
+ overlay(gear.eyes,headDir)
+}
+function petOnRoad(p,a,size,dir,reward,shock){
+ const id=game.gear.pet;if(!id)return;
+ const clock=game.clock,quiet=reduced.matches,face=reward||shock||!game.moving?4:dir;
+ const pic=itemPic(id,face);if(!pic.naturalWidth)return;
+ const follow=game.follower;
+ const q=project(follow.x,follow.z);
+ const x=clamp(q.x-size*.34,size*.15,W-size*.15);
+ const bob=quiet?0:Math.sin(clock*4.7)*size*.024;
+ const jump=reward&&!quiet?Math.abs(Math.sin(game.eventTime*7))*size*.145:0;
+ const y=clamp(q.y,fieldTop+.5*size,fieldBottom-4),w=size*.33;
+ ellipse(x,y-1,w*.32,w*.076,'#74341640');
+ ctx.drawImage(pic,x-w/2,y-w*1.38+bob-jump,w,w)
+}
+const boutique=$("boutique"),preview=$("tryOn"),pc=preview.getContext("2d");
+let showTrial=true,customer="",category="gear",picked,angle=4,shopAvatar=0,previewFrame=0,confirming=false;
+const formatCoins=n=>'🪙 '+n;
+function paintShop(now){
+ if(!boutique.open)return;
+ const profileNow=shopView;
+ const worn=!showTrial?profileNow.gear:{...profileNow.gear,[picked.slot]:picked.id};
+ pc.clearRect(0,0,400,370);
+ const x=worn.pet?9:53;
+ pc.fillStyle='#71412035';pc.beginPath();pc.ellipse(x+146,317,66,12,0,0,Math.PI*2);pc.fill();
+ outfit(pc,kids[shopAvatar][0][angle],worn,angle,angle,x,49,292,292);
+ if(worn.pet){
+  const pet=itemPic(worn.pet,4);
+  if(pet.naturalWidth){
+   pc.beginPath();pc.ellipse(314,316,35,8,0,0,Math.PI*2);pc.fill();
+   pc.drawImage(pet,247,179+(reduced.matches?0:6*Math.sin(now*.004)),134,134)
+  }
+ }
+ previewFrame=requestAnimationFrame(paintShop)
+}
+let shopView;
+function openBoutique(){
+ showTrial=true;customer=playerName();shopAvatar=avatarChoice;category='gear';picked=byId.get(profile(customer).gear.head)||goods[0];angle=4;confirming=false;
+ $('customer').textContent=customer;
+ boutique.showModal();redrawShop();cancelAnimationFrame(previewFrame);paintShop(performance.now())
+}
+function redrawShop(message=''){
+ shopView=profile(customer);
+ const {gear,coins,owned}=shopView;
+ $('gold').textContent=formatCoins(coins);
+ $('collection').textContent='收藏 '+owned.length+' / '+goods.length;
+ for(const b of boutique.querySelectorAll('[data-tab]'))b.setAttribute('aria-pressed',b.dataset.tab===category);
+ $('rotateHero').textContent=angle===4?'看背面':'看正面';
+ $('switchHero').textContent='換成'+(shopAvatar?'小橙':'小晴');
+ $('wares').replaceChildren();
+ const list=goods.filter(item=>category==='owned'?owned.includes(item.id):category==='pet'?item.slot==='pet':item.slot!=='pet');
+ for(const item of list){
+  const b=document.createElement('button');b.className='ware';b.dataset.item=item.id;
+  b.setAttribute('aria-pressed',picked.id===item.id);
+  const status=gear[item.slot]===item.id?(item.slot==='pet'?'同行中':'穿戴中'):owned.includes(item.id)?'已擁有':formatCoins(item.price);
+  b.innerHTML='<img alt="" src="scenery/shop/'+item.id+'.png"><strong>'+item.name+'</strong><span>'+status+'</span>';
+  b.onclick=()=>{showTrial=true;picked=item;angle=item.slot==='back'?0:4;confirming=false;sound('pick');redrawShop()};
+  $('wares').append(b)
+ }
+ const has=owned.includes(picked.id),on=gear[picked.slot]===picked.id,pet=picked.slot==='pet';
+ $('itemName').textContent=slotNames[picked.slot]+'  ·  '+picked.name;
+ $('itemDesc').textContent=picked.desc;
+ $('equipped').textContent='已裝備　'+(Object.values(gear).map(id=>byId.get(id).name).join('、')||'原始造型');
+ const buy=$('buy');
+ buy.disabled=!has&&coins<picked.price;
+ buy.textContent=has?(on?(pet?'讓夥伴休息':'卸下造型'):(pet?'帶牠出發':'穿上造型')):buy.disabled?'還差 '+(picked.price-coins)+' 枚金幣':confirming?'確認購買並裝備':'購買　'+formatCoins(picked.price);
+ $('cancelBuy').hidden=!confirming;
+ $('notice').textContent=message||(confirming?'購買後剩下 '+(coins-picked.price)+' 枚金幣。':buy.disabled?'闖關賺金幣，連對三題還有寶箱！':on?'已裝備，卸下後可以隨時換回來。':has?'已經買過，免費換裝。':'正在試穿，確認購買後才會扣款。');
+}
+$('buy').onclick=()=>{
+ const data=profile(customer),{id,slot,price,name}=picked;
+ const has=data.owned.includes(id);
+ if(!has&&!confirming){confirming=true;redrawShop();return}
+ if(!has&&data.coins<price){confirming=false;redrawShop('金幣不足，沒有扣款。');return}
+ if(!has){data.coins-=price;data.owned.push(id)}
+ const remove=data.gear[slot]===id;
+ showTrial=!remove;if(remove)delete data.gear[slot];else data.gear[slot]=id;
+ const saved=writeProfile(customer,data);
+ sound(!has?'coins':'pick');confirming=false;
+ redrawShop((remove?'已卸下 ':has?'已裝備 ':'購買成功！已裝備 ')+name+(saved?'':'（瀏覽器未允許儲存，僅本次有效）'));
+ showWallet()
+};
+$('cancelBuy').onclick=()=>{confirming=false;redrawShop('已取消，沒有扣款。')};
+$('rotateHero').onclick=()=>{angle=angle===4?0:4;redrawShop()};
+$('switchHero').onclick=()=>{shopAvatar=1-shopAvatar;redrawShop()};
+for(const b of boutique.querySelectorAll('[data-tab]')){
+ b.onclick=()=>{
+  showTrial=true;category=b.dataset.tab;confirming=false;
+  picked=category==='pet'?goods[5]:category==='owned'?byId.get(shopView.owned[0]):goods[0];
+  if(!picked){category='gear';picked=goods[0];redrawShop('收藏還是空的，先試穿喜歡的造型吧！');return}
+  angle=picked.slot==='back'?0:4;redrawShop();
+ }
+}
+$('openShop').onclick=()=>{enableAudio();sound('pick');openBoutique()};
+$('leaveShop').onclick=()=>boutique.close();
+boutique.onclose=()=>{
+ cancelAnimationFrame(previewFrame);avatarChoice=shopAvatar;
+ document.querySelectorAll('.avatar').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.avatar)===avatarChoice));
+ showWallet()
+};
+function dressWinner(panel){
+ const img=panel.querySelector('.prizeArt img'),cv=document.createElement('canvas');
+ cv.width=cv.height=360;cv.className='winnerGear';cv.setAttribute('aria-label','探險家歡呼');img.replaceWith(cv);
+ const c=cv.getContext('2d'),gear=game.gear,g=avatarChoice;
+ function draw(){
+  c.clearRect(0,0,360,360);
+  outfit(c,sprites['cheer'+g],gear,4,4,14,34,332,332);
+  if(gear.pet){const pet=itemPic(gear.pet,4);if(pet.naturalWidth)c.drawImage(pet,238,202,116,116)}
+ }
+ const imgs=[sprites['cheer'+g],...Object.values(gear).map(id=>itemPic(id,4))];
+ imgs.forEach(o=>{if(!o.complete)o.addEventListener('load',draw,{once:true})});
+ draw()
+}
+
+function balance(name){return profile(name).coins}
 function showWallet(){
  $("wallet").textContent="🪙 "+balance(playerName())+" 枚金幣　·　本機依名字或座號保存"
 }
 $("seat").addEventListener("input",showWallet);showWallet();
 function earn(n){
- const key=coinKey(game.name);
- game.earned+=n;game.loot=balance(game.name)+n;
- saveLocal(key,String(game.loot));showWallet()
+ const data=profile(game.name);data.coins+=n;
+ game.earned+=n;game.loot=data.coins;
+ writeProfile(game.name,data);showWallet()
 }
 function renderLeaderboard(){const list=readLeaderboard().slice(0,5);$("leaderboardPreview").innerHTML="🏆 本機通關榜　"+(list.length?list.map((entry,i)=>`${i+1}. ${escapeHtml(entry.name)}（${LEVELS[entry.level].name}） ${entry.score} 分・${formatTime(entry.seconds)}`).join("　｜　"):"完成探險後，成績會保存在這台裝置。")}
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]))}
@@ -524,7 +768,8 @@ function startGame(){
  });
  const stages=makeStages(),startQuestion=LEVELS[selectedLevel].start,startNode=stages[startQuestion].node,entry=pt(startNode.x,startNode.z+190);
  document.querySelectorAll(".starToast").forEach(t=>t.remove());
- game={idle:0,clock:0,loot:balance(playerName()),earned:0,streak:0,completed:0,moving:false,name:playerName(),q:startQuestion,life:5,score:0,seconds:0,phase:"arrival",player:{x:entry.x,z:entry.z,angle:0,step:0,cry:false},camera:{x:entry.x,z:entry.z},stages:stages,choice:null,selected:null,route:[entry,startNode],target:1,walkRoute:null,walkIndex:0,autoWalkChoice:null,cryTime:0,trapTriggered:false,wrong:[],unlocked:getUnlockedLevels()};
+ game={gear:profile(playerName()).gear,follower:pt(entry.x,entry.z),idle:0,clock:0,loot:balance(playerName()),earned:0,streak:0,completed:0,moving:false,name:playerName(),q:startQuestion,life:5,score:0,seconds:0,phase:"arrival",player:{x:entry.x,z:entry.z,angle:0,step:0,cry:false},camera:{x:entry.x,z:entry.z},stages:stages,choice:null,selected:null,route:[entry,startNode],target:1,walkRoute:null,walkIndex:0,autoWalkChoice:null,cryTime:0,trapTriggered:false,wrong:[],unlocked:getUnlockedLevels()};
+ for(const id of Object.values(game.gear))for(let i=0;i<8;i++)itemPic(id,i);
  $("modalShade").classList.add("hidden");$("start").style.display="none";$("game").style.display="block";
  $("explain").classList.add("hidden");$("roads").innerHTML="";$("prompt").textContent="";$("diagram").innerHTML="";$("questionCard").classList.add("hidden");
  setStatus("正在前往第一個路口，準備好解開謎題了嗎？");$("sceneTag").textContent="王城入口";$("confirm").disabled=true;$("hint").disabled=false;
@@ -755,7 +1000,7 @@ function celebrate(fullClear){
  '<div class="reward">♛　'+award+'</div><h2>'+title+'</h2><p>'+escapeHtml(game.name)+'，你解開了 5 道面積題！</p><p>本關 🪙 +'+game.earned+'　累積 '+game.loot+' 枚'+(game.wrong.length?'　🏅 努力勳章':'')+'</p>'+
  '<div class="resultStats"><div><b>'+game.score+'</b>得分</div><div><b>'+first+' / 5</b>一次答對</div><div><b>'+formatTime(game.seconds)+'</b>探險時間</div></div>'+
  '<button class="continueGame">'+next+'　→</button><div class="prizeLinks"><button>看錯題與排行</button><button>回到關卡選擇</button></div>';
- $("modalShade").prepend(panel);
+ $("modalShade").prepend(panel);dressWinner(panel);
  const [go,review,home]=panel.querySelectorAll("button");
  go.onclick=()=>{if(!fullClear)selectedLevel++;renderLevelSelector();startGame()};
  home.onclick=()=>$("playAgain").click();
@@ -845,6 +1090,9 @@ function update(dt,elapsed=dt){
   if(game.eventTime>(game.chest?2.58:1.06))advanceRoute();
  }else advanceMotion(dt);
  game.moving=p.step>step;
+ const lag=1-Math.exp(-dt*5);
+ game.follower.x=mix(game.follower.x,p.x,lag);
+ game.follower.z=mix(game.follower.z,p.z,lag);
  if(game.moving&&Math.floor(p.step/Math.PI)!==Math.floor(step/Math.PI))sound("step");
  game.idle=game.phase==="choice"&&!game.moving&&!held.size&&!game.walkRoute?game.idle+dt:0;
 }
@@ -1200,8 +1448,13 @@ function drawAvatar(){
  if(reduced.matches)offset=0;
  if(!img?.naturalWidth)img=frames[0][dir].naturalWidth?frames[0][dir]:frames[0][0];
  const rise=active?Math.sin(game.idle*3)*size*.012:0;
+ petOnRoad(p,a,size,dir,reward,shock);
  ellipse(a.x,a.y,size*.2-offset*.16,size*.045,'#74341655');
- if(img.naturalWidth)ctx.drawImage(img,a.x-size/2,a.y-size*.915-offset-rise,size,size+rise);
+ let facing=reward||shock?4:frames[0].indexOf(img);
+ if(facing<0)facing=img===sprites['blink'+g]?4:dir;
+ let head=facing;
+ if(active&&dir===0&&idle<3.6&&Math.sin(Math.PI*(idle%1.8)/1.8)>.56)head=idle<1.8?1:7;
+ outfit(ctx,img,game.gear,facing,head,a.x-size/2,a.y-size*.915-offset-rise,size,size+rise,pose);
  if(shock){
   ctx.save();ctx.translate(a.x+size*.29,a.y-size*.79-offset);ctx.scale(size/180,size/180);
   ellipse(0,0,20,21,'#994022');ellipse(0,-3,19,20,'#fff7cf');ctx.fillStyle='#a6421e';ctx.font='900 30px system-ui';ctx.textAlign='center';ctx.fillText('?',0,8);ctx.restore()
@@ -1424,6 +1677,7 @@ $("explain").addEventListener("click",()=>{if(game&&game.phase==="choice")showGu
 $("restart").addEventListener("click",()=>{held.clear();game=null;syncMusic();$("modalShade").classList.add("hidden");$("game").style.display="none";$("questionCard").classList.add("hidden");$("start").style.display="grid"});
 $("world").addEventListener("pointerdown",e=>{if(game&&game.phase==="choice"&&!game.guiding)nearestRoadFromScreen(e)});
 document.addEventListener("keydown",e=>{
+ if(boutique.open)return;
  if(e.target.closest?.(".mute,.musicSwitch")&&(e.key==="Enter"||e.key===" "))return;
  if(!game||game.phase==="won"||game.phase==="lost"||!$("modalShade").classList.contains("hidden"))return;
  const k=e.key.toLowerCase();
