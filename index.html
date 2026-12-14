@@ -105,7 +105,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #efb545;outline-offse
  .letter{width:20px;height:20px;font-size:11px}
  .sidePanel{grid-template-columns:minmax(0,1fr) auto;gap:5px}
  .choiceDock{grid-template-columns:58px minmax(0,1fr);gap:4px}
- .actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ .actions{display:flex;gap:4px}
  .actions{grid-column:1/-1}
  .actions button{font-size:11px;min-width:0;min-height:44px;padding:5px 3px}
  .status{grid-column:1/-1;min-height:27px;font-size:11px;line-height:1.2}
@@ -280,6 +280,79 @@ button:focus-visible,input:focus-visible{outline:3px solid #efb545;outline-offse
  #game .badge{font-size:12px;padding:6px}
  #game .brand{display:flex}
 }
+#wallet{color:#704b26;font-size:13px;margin:8px 0}
+.journal{color:#583626;border:4px solid #ffd584;text-align:left;overscroll-behavior:contain}
+.journal h2,.journal h3{margin:12px 0 6px;color:#74391d}
+.journal p{margin:6px 0;line-height:1.6}
+.journal button{min-height:44px;padding:8px 13px}
+.journal .continueGame{display:block;margin:14px auto 8px}
+.journal details{margin:10px 0}.journal summary{color:#195f72;cursor:pointer;font-weight:800;padding:8px}
+.journal .ribbon{color:#276456;font-size:14px;font-weight:800}
+.rest,.lesson,.retryButtons,.practiceOptions{display:flex;align-items:center;gap:10px}
+.rest{background:linear-gradient(110deg,#ffdd94,#fff4d3);border-radius:16px;padding:10px}
+.rest img{width:28%;max-width:130px;flex-shrink:0}
+.retryButtons,.practiceOptions{margin:14px 0;align-items:stretch;flex-wrap:wrap}
+.retryButtons button,.practiceOptions button{flex:1;background:#e3f1f2;color:#184e64;border:1px solid #acd4da}
+.retryButtons #retryLevel{flex:2;color:white;background:#b8441d;border-color:#ae441f}
+.practice{padding:14px;margin:14px 0;border-radius:16px;background:white;border:1px solid #ecd7b2}
+.practiceOptions button{min-width:90px}
+.practiceOptions .solved{background:#14755b;color:#fff;opacity:1}
+.practiceNote,#practiceDone{color:#206450;font-weight:bold;line-height:1.55}
+.lesson{background:#edf5de;border-radius:14px;padding:10px}
+.lesson>div:first-child{width:26%;flex-shrink:0}
+.lesson svg{display:block;width:100%;max-height:114px}
+.journal table{table-layout:fixed;width:100%;overflow-wrap:anywhere}
+.journal table th,.journal table td{padding:6px 2px}
+@media(max-width:540px){.journal{padding:12px;font-size:14px}.journal h2{font-size:20px}.practice{padding:10px}.rest{gap:2px}.practiceOptions{gap:5px}.practiceOptions button{min-width:70px;padding:6px}}
+
+/* Keep the maze full-width. The title and control deck share the centre line. */
+#game .sidePanel{left:50%;right:auto;transform:translateX(-50%);width:min(900px,calc(100% - 16px))}
+#game .questionCard{left:50%;right:auto;transform:translateX(-50%)}
+#game .choiceDock{grid-template-columns:minmax(0,1fr)}
+#game .chooseTitle{display:none}
+#game .roads{grid-template-columns:repeat(3,minmax(0,1fr))}
+#game .roadChoice{white-space:normal}
+#game .status{white-space:normal;max-height:none;height:auto;display:block}
+@media(max-width:540px),(max-height:680px) and (orientation:landscape){
+ #game .enterKey{display:none}
+ #game .actions button{white-space:normal;line-height:1.15;min-width:0}
+ #game .sidePanel{width:calc(100% - 12px)}
+}
+@media(max-height:680px) and (orientation:landscape){
+ #game .hud{left:10px;right:10px;top:4px;display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap}
+ #game .brand{font-size:0;display:flex;margin:0}
+ #game #seatBadge,#game #questionBadge,#game .sceneTag{display:none}
+ #game .badge{font-size:12px;padding:5px 10px}
+ #game .questionCard{top:41px;width:min(760px,calc(100% - 22px));padding:6px 12px;border-radius:14px}
+ #game .questionHead strong{font-size:13px}
+ #game .questionBody{grid-template-columns:44px 1fr;gap:8px}
+ #game .diagram{height:36px}
+ #game .prompt{font-size:16px;line-height:1.3;text-align:center;text-wrap:balance}
+ #game .sidePanel{bottom:6px;max-width:900px;padding:6px;gap:5px;grid-template-columns:minmax(0,1fr) auto}
+ #game .actions{display:flex;gap:5px;grid-column:auto}
+ #game .actions button{min-height:40px;padding:5px 12px;font-size:13px;flex:0 0 auto;white-space:nowrap}
+ #game #roads .roadChoice{font-size:14px;min-height:42px;padding:4px}
+ #game .status,#game .status.retry{min-height:0;padding:5px 8px;font-size:13px;line-height:1.3;grid-column:auto}
+ #game .sidePanel:has(.retry) .actions{grid-column:auto}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #game .mute{width:27px;height:27px}
+ #game .badge{font-size:11px;padding:4px 8px}
+ #game .questionCard{top:34px;padding:5px 9px}
+ #game .questionHead,#game .progress,#game .diagram{display:none}
+ #game .questionBody{display:block}
+ #game .prompt{font-size:14px}
+ #game .sidePanel{bottom:4px;padding:4px;gap:4px}
+ #game #roads .roadChoice{min-height:36px;font-size:12px;padding:3px}
+ #game .actions button{min-height:35px;padding:3px 8px;font-size:12px}
+ #game .status,#game .status.retry{font-size:12px;line-height:1.2;padding:3px 6px}
+ #game .starToast{font-size:12px;padding:5px 12px}
+}
+@media(max-height:360px) and (orientation:landscape){
+ #game .prompt{font-size:13px}
+ #game .actions button{font-size:11px;padding:2px 6px}
+ #game .status,#game .status.retry{font-size:11px}
+}
 </style>
 </head>
 <body>
@@ -294,12 +367,12 @@ button:focus-visible,input:focus-visible{outline:3px solid #efb545;outline-offse
    <h2>選擇探險家</h2>
    <label class="label" for="seat">探險家名字</label><input id="seat" maxlength="16" placeholder="輸入名字或座號（選填）" autocomplete="off">
    
-   <div class="avatars"><button type="button" class="avatar" data-avatar="0" aria-pressed="true"><img src="scenery/kid004.png?v=4">小橙</button><button type="button" class="avatar" data-avatar="1" aria-pressed="false"><img src="scenery/kid104.png?v=4">小晴</button></div>
-   <span class="label">王城地圖　<small>每關第 3 題有寶箱</small></span>
+   <div id="wallet"></div><div class="avatars"><button type="button" class="avatar" data-avatar="0" aria-pressed="true"><img src="scenery/kid004.png?v=4">小橙</button><button type="button" class="avatar" data-avatar="1" aria-pressed="false"><img src="scenery/kid104.png?v=4">小晴</button></div>
+   <span class="label">王城地圖　<small>連續 3 題一次答對就開寶箱</small></span>
    <div id="levelSelect" class="levelSelect" role="group" aria-label="選擇關卡"></div>
    <div class="introActions"><button id="startButton" class="introStart" type="submit">▶　開始冒險</button><button id="introHelp" type="button" aria-expanded="false">怎麼玩？</button></div>
-   <div id="introHelpText" class="introHelpText hidden">用方向鍵／WASD 在道路上探索。抵達路口後，點選 A、B、C 會走到路牌前；也可自己走到牌前，再按 Enter 確認。答錯會扣一顆愛心，按 H 看提示。</div>
-   <details class="records"><summary>我的探險紀錄</summary><div id="leaderboardPreview" class="introHelpText">🏆 本機排行榜載入中…</div><p class="instructions">三階段共 15 題｜答對 +100 分；答錯 −20 分、生命 −1。完成初級才能解鎖進階，完成進階才能解鎖魔王。</p></details>
+   <div id="introHelpText" class="introHelpText hidden">用方向鍵／WASD 在道路上探索。抵達路口後，點選 A、B、C 會走到路牌前；也可自己走到牌前，再按 Enter 確認。每題首次答錯扣一顆心，第二次會出現圖解。按 H 看提示。連續 3 題一次答對，打開寶箱！</div>
+   <details class="records"><summary>我的探險紀錄</summary><div id="leaderboardPreview" class="introHelpText">🏆 本機排行榜載入中…</div><p class="instructions">首次答對 100 分、3 金幣，訂正答對 80 分、2 金幣。每題只扣一次愛心，不扣分。連續 3 題一次答對，再得 5 金幣。</p></details>
   </form>
  </div>
 </section>
@@ -312,7 +385,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #efb545;outline-offse
    <div class="questionBody"><div id="diagram" class="diagram"></div><h2 id="prompt" class="prompt"></h2></div>
   </section>
   <div id="sceneTag" class="sceneTag">王城入口</div>
-  <aside class="sidePanel"><div class="choiceDock"><div class="chooseTitle">選擇道路</div><div id="roads" class="roads"></div></div><div id="status" class="status" role="status" aria-live="polite">走到第一個路口後，就可以開始答題。</div><div class="actions"><button id="confirm" class="confirm" disabled>確認道路　Enter</button><button id="hint" class="hint">💡 提示 H</button><button id="explain" class="hint hidden">📖 看解析</button><button id="restart" class="restart">重新開始</button></div></aside>
+  <aside class="sidePanel"><div class="choiceDock"><div class="chooseTitle">選擇道路</div><div id="roads" class="roads"></div></div><div id="status" class="status" role="status" aria-live="polite">走到第一個路口後，就可以開始答題。</div><div class="actions"><button id="confirm" class="confirm" disabled>確認道路<span class="enterKey">　Enter</span></button><button id="hint" class="hint">💡 提示<span class="enterKey"> H</span></button><button id="explain" class="hint hidden">📖 看解析</button><button id="restart" class="restart">重新開始</button></div></aside>
  </section>
 </main>
 <div id="modalShade" class="modalShade hidden" role="dialog" aria-modal="true"></div>
@@ -337,7 +410,7 @@ const QUESTIONS=[
  {shape:"trapezoid",title:"梯形拼組推理",text:"把兩個完全相同的梯形拼成一個平行四邊形。平行四邊形底 13 公分、高 4 公分。每個梯形面積是多少？為什麼要除以 2？",answers:["26 平方公分，兩個梯形平分","52 平方公分，不必除以 2","17 平方公分，兩底相加"],correct:0,hint:"先算拼成的平行四邊形面積，再平均分給兩個梯形。",explain:"平行四邊形面積 13 × 4＝52 平方公分。由兩個相同梯形拼成，所以每個是 52 ÷ 2＝26 平方公分。"}
 ];
 const LEVELS=[{name:"初級",label:"辨認",focus:"辨認與直接計算",start:0,end:5},{name:"進階",label:"混合應用",focus:"混合判斷與應用",start:5,end:10},{name:"魔王",label:"反向推理",focus:"反向推理與公式理由",start:10,end:15}];
-function getUnlockedLevels(){try{return Math.max(1,Math.min(3,Number(localStorage.getItem("areaMazeUnlockedLevels"))||1))}catch{return 1}}
+function getUnlockedLevels(){try{return Math.max(1,Math.min(3,Number(stored("areaMazeUnlockedLevels"))||1))}catch{return 1}}
 function renderLevelSelector(){const unlocked=getUnlockedLevels();if(selectedLevel>=unlocked)selectedLevel=unlocked-1;$("levelSelect").innerHTML=LEVELS.map((level,index)=>'<button type="button" class="levelButton" data-level="'+index+'" aria-pressed="'+(selectedLevel===index)+'" '+(index>=unlocked?"disabled":"")+'>'+(index<unlocked?"🔓 ":"🔒 ")+level.name+"<br>"+level.label+'</button>').join("");$("levelSelect").querySelectorAll("button").forEach(button=>button.addEventListener("click",()=>{enableAudio();sound("pick");selectedLevel=Number(button.dataset.level);renderLevelSelector()}))}
 const TRAPS=["落石封路","藤蔓擋路","木柵封路"];
 const LETTERS=["A","B","C"];
@@ -389,8 +462,36 @@ function shapeSvg(shape){
 function qNow(){return QUESTIONS[game.q]}
 function levelNow(){return LEVELS[Math.min(LEVELS.length-1,Math.floor(game.q/5))]}
 function formatTime(seconds){const total=Math.floor(seconds);return String(Math.floor(total/60)).padStart(2,"0")+":"+String(total%60).padStart(2,"0")}
-function readLeaderboard(){try{return JSON.parse(localStorage.getItem("areaMazeLeaderboard")||"[]")}catch{return []}}
-function renderLeaderboard(){const list=readLeaderboard().slice(0,5);$("leaderboardPreview").innerHTML="🏆 本機排行榜　"+(list.length?list.map((entry,i)=>`${i+1}. ${escapeHtml(entry.name)} ${entry.score} 分・${formatTime(entry.seconds)}`).join("　｜　"):"完成探險後，成績會保存在這台裝置。")}
+// Old records lack a result flag. Preserve them separately from verified clears.
+const boardKey="areaMazeClearsV2";
+const memory=new Map();
+function stored(key){
+ if(memory.has(key))return memory.get(key);
+ try{return localStorage.getItem(key)}catch{return null}
+}
+function saveLocal(key,value){
+ memory.set(key,value);
+ try{localStorage.setItem(key,value)}catch{}
+}
+function readLeaderboard(){
+ try{
+  const rows=JSON.parse(stored(boardKey)||"[]");
+  return Array.isArray(rows)?rows.filter(r=>r?.won===true&&Number.isFinite(r.score)&&Number.isFinite(r.seconds)&&LEVELS[r.level]):[]
+ }catch{return []}
+}
+function playerName(){return $("seat").value.trim()||"小小探險家"}
+function coinKey(name){return "mazeCoinsV1:"+name}
+function balance(name){const n=Number(stored(coinKey(name)));return Number.isSafeInteger(n)&&n>=0?n:0}
+function showWallet(){
+ $("wallet").textContent="🪙 "+balance(playerName())+" 枚金幣　·　本機依名字或座號保存"
+}
+$("seat").addEventListener("input",showWallet);showWallet();
+function earn(n){
+ const key=coinKey(game.name);
+ game.earned+=n;game.loot=balance(game.name)+n;
+ saveLocal(key,String(game.loot));showWallet()
+}
+function renderLeaderboard(){const list=readLeaderboard().slice(0,5);$("leaderboardPreview").innerHTML="🏆 本機通關榜　"+(list.length?list.map((entry,i)=>`${i+1}. ${escapeHtml(entry.name)}（${LEVELS[entry.level].name}） ${entry.score} 分・${formatTime(entry.seconds)}`).join("　｜　"):"完成探險後，成績會保存在這台裝置。")}
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]))}
 function setStatus(text,type){
  $("status").textContent=text;
@@ -415,13 +516,15 @@ function startGame(){
   q.answers.push(...q.answers.splice(0,n));q.correct=q.answers.indexOf(answer);
  });
  const stages=makeStages(),startQuestion=LEVELS[selectedLevel].start,startNode=stages[startQuestion].node,entry=pt(startNode.x,startNode.z+190);
- game={idle:0,clock:0,loot:0,moving:false,name:$("seat").value.trim()||"小小探險家",q:startQuestion,life:5,score:0,seconds:0,phase:"arrival",player:{x:entry.x,z:entry.z,angle:0,step:0,cry:false},camera:{x:entry.x,z:entry.z},stages:stages,choice:null,selected:null,route:[entry,startNode],target:1,walkRoute:null,walkIndex:0,autoWalkChoice:null,cryTime:0,trapTriggered:false,wrong:[],unlocked:getUnlockedLevels()};
+ document.querySelectorAll(".starToast").forEach(t=>t.remove());
+ game={idle:0,clock:0,loot:balance(playerName()),earned:0,streak:0,completed:0,moving:false,name:playerName(),q:startQuestion,life:5,score:0,seconds:0,phase:"arrival",player:{x:entry.x,z:entry.z,angle:0,step:0,cry:false},camera:{x:entry.x,z:entry.z},stages:stages,choice:null,selected:null,route:[entry,startNode],target:1,walkRoute:null,walkIndex:0,autoWalkChoice:null,cryTime:0,trapTriggered:false,wrong:[],unlocked:getUnlockedLevels()};
  $("modalShade").classList.add("hidden");$("start").style.display="none";$("game").style.display="block";
- $("roads").innerHTML="";$("prompt").textContent="";$("diagram").innerHTML="";$("questionCard").classList.add("hidden");
+ $("explain").classList.add("hidden");$("roads").innerHTML="";$("prompt").textContent="";$("diagram").innerHTML="";$("questionCard").classList.add("hidden");
  setStatus("正在前往第一個路口，準備好解開謎題了嗎？");$("sceneTag").textContent="王城入口";$("confirm").disabled=true;$("hint").disabled=false;
  setHud();resize();lastTime=null;draw();frameId=requestAnimationFrame(tick);
 }
 function showQuestion(){
+ document.querySelector(".sidePanel").scrollTop=0;$("questionCard").scrollTop=0;
  const q=qNow();
  $("explain").classList.add("hidden");
  $("questionCard").classList.remove("hidden");
@@ -438,7 +541,7 @@ function showQuestion(){
  });
  $("sceneTag").textContent="第 "+(game.q+1)+" 個路口";
  $("confirm").disabled=true;setHud();
- setStatus("抵達路口了！點選答案會走到牌前；也可走近牌前再按 Enter。");
+ setStatus("點選答案或走到牌前，再確認道路。");
 }
 function walkToSign(i){
  if(!game||game.phase!=="choice")return;
@@ -477,9 +580,15 @@ function project(x,z,y){
  return {x:W/2+(x-game.camera.x)*camera.scale*size,
   y:camera.feet+dz*camera.slope*depth-(y||0)*camera.scale*size,size};
 }
-function scale(){return Math.min(1.62,Math.max(.84,W/670))}
+let fieldTop=0,fieldBottom=Infinity;
+const controls=document.querySelector('.sidePanel');
+function measureField(){
+ fieldTop=$("questionCard").getBoundingClientRect().bottom;
+ fieldBottom=controls.getBoundingClientRect().top||H;
+}
+function scale(){return Math.min(1.62,Math.max(.84,W/670),Math.max(.8,H/415))}
 function sceneProjection(){
- const s=scale(),slope=s*.87,feet=H*(H<=520?.66:.715);
+ const s=scale(),slope=s*.87,feet=Math.min(H*(H<=520?.665:.715),fieldBottom-Math.min(32,H*.054));
  return {scale:s,slope,feet,range:(feet-H*.265)/slope};
 }
 function closestOnSegment(p,a,b){
@@ -541,15 +650,23 @@ function hitTrap(){
   game.trapTriggered=true;br.revealed=true;br.tried=true;
   $("game").classList.add("blocked");
   const option=$("roads").querySelectorAll("button")[game.choice];
-  option.classList.add("tried");option.title="這條路走過了，試試別條路";game.life=Math.max(0,game.life-1);game.score-=20;
-  const q=qNow();game.wrong.push({q:game.q,text:q.text,answer:q.answers[q.correct],explain:q.explain});
+  option.classList.add("tried");option.title="這條路走過了，試試別條路";
+  const q=qNow();game.streak=0;
+  let miss=game.wrong.find(row=>row.q===game.q);
+  if(!miss){
+   miss={q:game.q,count:0,corrected:false,attempts:[]};game.wrong.push(miss);
+   game.life=Math.max(0,game.life-1)
+  }
+  miss.count++;
+  const attempted=q.answers[game.choice];
+  if(!miss.attempts.includes(attempted))miss.attempts.push(attempted);
   game.player.cry=true;game.cryTime=0;game.phase="surprise";game.eventTime=0;
   game.recoilFrom=pt(game.player.x,game.player.z);game.player.angle=Math.PI;
   sound("oops");
   $("roads").querySelectorAll("button").forEach(b=>b.disabled=false);
   $("confirm").disabled=true;setHud();
   $("explain").classList.remove("hidden");
-  setStatus(LETTERS[game.choice]+" 路"+TRAPS[br.trap.kind]+"！  ♥ −1　分數 −20　｜　"+q.hint,"bad");
+  setStatus(LETTERS[game.choice]+" 路"+TRAPS[br.trap.kind]+(miss.count===1?"！ ♥ −1　":"！這次不扣心。")+q.hint,"bad");
   return true;
  }
  return false;
@@ -563,10 +680,16 @@ function advanceRoute(){
  }
  if(game.phase==="outbound"){
   if(game.isCorrect){
-   game.phase="reward";game.eventTime=0;game.player.angle=0;game.chest=game.q-levelNow().start===2;
+   game.phase="reward";game.eventTime=0;game.player.angle=0;
+   const miss=game.wrong.find(row=>row.q===game.q);
+   if(miss)miss.corrected=true;
+   game.streak=miss?0:game.streak+1;
+   game.chest=game.streak===3;game.opened=false;
+   game.points=miss?80:100;game.completed++;
+   earn(miss?2:3);
    sound("yes");
    
-   game.score+=100;setHud();
+   game.score+=game.points;setHud();
  awardStar();
    setStatus("答對了！"+qNow().explain+" 沿路繼續前進。","good");
    game.player.cry=false;game.choice=null;game.selected=null;game.walkRoute=null;
@@ -576,7 +699,7 @@ function advanceRoute(){
   hitTrap();return;
  }
  if(game.phase==="reward"){
-   if(game.q===4||game.q===9){game.unlocked=Math.max(game.unlocked,Math.floor(game.q/5)+2);try{localStorage.setItem("areaMazeUnlockedLevels",String(game.unlocked))}catch{}renderLevelSelector()}
+   if(game.q===4||game.q===9){game.unlocked=Math.max(game.unlocked,Math.floor(game.q/5)+2);saveLocal("areaMazeUnlockedLevels",String(game.unlocked));renderLevelSelector()}
    if(game.q===LEVELS[selectedLevel].end-1&&selectedLevel<2){
     const gate=game.stages[game.q].next,entry=pt(gate.x,gate.z+190);
     game.exitTrigger={x:gate.x,z:gate.z,radius:42};game.route=[entry,pt(gate.x,gate.z+95),gate];game.target=1;game.phase="stageExit";$("hint").disabled=true;
@@ -604,12 +727,13 @@ function advanceRoute(){
   $("confirm").disabled=true;game.phase="choice";game.player.angle=0;
   if(game.life<=0){finish(false);return}
   setStatus("試試另一條路！"+qNow().hint,"retry");
+  if(game.wrong.find(row=>row.q===game.q)?.count===2)showGuide();
  }
 }
 function awardStar(){
  document.querySelectorAll(".starToast").forEach(t=>t.remove());
  const toast=document.createElement("div");toast.className="starToast";
- toast.textContent="★  "+(game.q-levelNow().start+1)+" / 5　"+(game.wrong.some(w=>w.q===game.q)?"再試一次，答對了！":"答對了！")+"  +100";
+ toast.textContent=game.points===80?"🏅 訂正成功　+80 分　🪙 +2":"★ 連對 "+game.streak+" 題　+100 分　🪙 +3";
  $("game").append(toast);setTimeout(()=>toast.remove(),1400);
 }
 function celebrate(fullClear){
@@ -619,9 +743,9 @@ function celebrate(fullClear){
  const title=fullClear?"王城大冒險完成！":levelNow().name+"迷宮過關！";
  const award=["圖形觀察家","面積解謎家","王城推理大師"][selectedLevel];
  const next=fullClear?"再玩這一關":"挑戰"+LEVELS[selectedLevel+1].name;
- const first=5-new Set(game.wrong.map(w=>w.q)).size;
+ const first=5-game.wrong.length;
  panel.innerHTML='<div class="prizeArt"><img alt="探險家歡呼" src="scenery/cheer'+avatarChoice+'.png"><span>★ ★ ★ ★ ★</span></div>'+
- '<div class="reward">♛　'+award+'</div><h2>'+title+'</h2><p>'+escapeHtml(game.name)+'，你解開了 5 道面積題！ 🪙 +5</p>'+
+ '<div class="reward">♛　'+award+'</div><h2>'+title+'</h2><p>'+escapeHtml(game.name)+'，你解開了 5 道面積題！</p><p>本關 🪙 +'+game.earned+'　累積 '+game.loot+' 枚'+(game.wrong.length?'　🏅 努力勳章':'')+'</p>'+
  '<div class="resultStats"><div><b>'+game.score+'</b>得分</div><div><b>'+first+' / 5</b>一次答對</div><div><b>'+formatTime(game.seconds)+'</b>探險時間</div></div>'+
  '<button class="continueGame">'+next+'　→</button><div class="prizeLinks"><button>看錯題與排行</button><button>回到關卡選擇</button></div>';
  $("modalShade").prepend(panel);
@@ -632,21 +756,73 @@ function celebrate(fullClear){
  const back=document.createElement("button");back.textContent="← 回到過關畫面";back.className="secondary";
  back.onclick=()=>{sheet.hidden=true;panel.hidden=false;go.focus()};sheet.prepend(back);go.focus();
 }
-function finish(win){
- game.phase=win?"won":"lost";if(win)sound("win");$("questionCard").classList.add("hidden");$("roads").innerHTML="";
- $("hint").disabled=true;$("confirm").disabled=true;
- const records=readLeaderboard();records.push({name:game.name,score:game.score,seconds:Math.floor(game.seconds),date:new Date().toLocaleDateString("zh-TW")});records.sort((a,b)=>b.score-a.score||a.seconds-b.seconds);try{localStorage.setItem("areaMazeLeaderboard",JSON.stringify(records.slice(0,10)))}catch{}renderLeaderboard();
- const rows=game.wrong.map(w=>"<tr><td>第 "+(w.q+1)+" 題</td><td>"+escapeHtml(w.text)+"<br><b>"+escapeHtml(w.answer)+"</b></td><td>"+escapeHtml(w.explain)+"</td></tr>").join("");
- const ranks=records.slice(0,5).map((entry,i)=>"<tr><td>"+(i+1)+"</td><td>"+escapeHtml(entry.name)+"</td><td>"+entry.score+" 分</td><td>"+formatTime(entry.seconds)+"</td></tr>").join("");
- const fullClear=win&&selectedLevel===2,praise=win?(fullClear?"太棒了！你完成辨認、分類與應用，還親自走到了出口。每一次嘗試都讓你更會用面積公式！":"恭喜通過「"+LEVELS[selectedLevel].name+"」！你已解鎖下一關，回到過關畫面就能直接出發。") :"你已經完成一段重要練習。看看錯題本，休息一下後再挑戰，下一次會更熟練！";
- $("modalShade").innerHTML='<section class="modal"><div class="kicker">'+(win?(fullClear?"三階段探險完成":"關卡通過") :"探險紀錄")+'</div><h2>'+(win?(fullClear?"🎉 你走到出口了！":"🎉 "+LEVELS[selectedLevel].name+"通過！") :"🌱 再練一次就更熟練")+'</h2><p>'+praise+'</p><p>'+escapeHtml(game.name)+"｜得分 "+game.score+"｜用時 "+formatTime(game.seconds)+"｜剩餘愛心 "+game.life+'</p><h3>🏆 本機排行榜</h3><table><thead><tr><th>名次</th><th>探險家</th><th>分數</th><th>用時</th></tr></thead><tbody>'+ranks+'</tbody></table><h3>錯題本（"+game.wrong.length+" 題）</h3>'+(rows?'<table><thead><tr><th>題目</th><th>正確答案</th><th>解析</th></tr></thead><tbody>'+rows+'</tbody></table>':'<p>這次沒有錯題，做得很好！</p>')+'<div class="modalActions"><button id="playAgain" class="primary">回到關卡選擇</button><button id="closeResult" class="secondary">留在出口</button></div></section>';
- $("modalShade").classList.remove("hidden");
- $("playAgain").onclick=()=>{held.clear();game=null;$("modalShade").classList.add("hidden");$("game").style.display="none";$("start").style.display="grid";$("hint").disabled=false;};
- if(win){celebrate(fullClear);fireworks()}
- $("closeResult").onclick=()=>$("modalShade").classList.add("hidden");
+function learningTip(q){
+ const triangle=q.shape.startsWith('triangle'),trap=q.shape==='trapezoid';
+ const formula=triangle?'底 × 高 ÷ 2':trap?'（上底 ＋ 下底）× 高 ÷ 2':'底 × 垂直高';
+ return '<div class="lesson"><div>'+shapeSvg(q.shape)+'</div><div><strong>'+formula+'</strong><p>'+escapeHtml(q.hint)+'</p></div></div>'
 }
-function update(dt){
- if(!game)return;
+function showGuide(){
+ const q=qNow(),shade=$("modalShade");
+ held.clear();game.guiding=true;
+ shade.innerHTML='<section class="modal journal"><div class="ribbon">探險小提示</div><h2>從圖形找線索</h2><p>'+escapeHtml(q.text)+'</p>'+learningTip(q)+'<details><summary>看完整算式與答案</summary><p>'+escapeHtml(q.explain)+'</p></details><button class="continueGame" id="resume">回到路口再試一次</button></section>';
+ shade.classList.remove('hidden');
+ $("resume").onclick=()=>{game.guiding=false;shade.classList.add('hidden');held.clear()};
+ $("resume").focus()
+}
+function reviewEntry(row){
+ const q=QUESTIONS[row.q],card=document.createElement('article');
+ card.className='practice';
+ const number=row.q-levelNow().start+1;
+ card.innerHTML='<div class="ribbon">第 '+number+' 題　·　答錯 '+row.count+' 次　·　'+(row.corrected?'已在路口訂正':'待訂正')+'</div>'+
+ '<h3>'+escapeHtml(q.text)+'</h3><p>你曾選過 '+row.attempts.map(escapeHtml).join('、')+'</p>'+
+ '<div class="practiceOptions"></div><div class="practiceNote" role="status">再算一次，這裡不扣愛心。</div>'+
+ '<details><summary>圖解與正確答案</summary>'+learningTip(q)+'<p>'+escapeHtml(q.answers[q.correct])+'　'+escapeHtml(q.explain)+'</p></details>';
+ const choices=card.querySelector('.practiceOptions'),note=card.querySelector('.practiceNote');
+ q.answers.forEach((text,i)=>{
+  const btn=document.createElement('button');btn.textContent=text;choices.append(btn);
+  btn.onclick=()=>{
+   if(i!==q.correct){btn.disabled=true;note.textContent='想一想：'+q.hint;sound('oops');return}
+   for(const other of choices.children)other.disabled=true;
+   btn.classList.add('solved');note.textContent='🏅 訂正成功！'+q.explain;row.reviewed=true;sound('yes');
+   card.querySelector(".ribbon").textContent="第 "+number+" 題　·　答錯 "+row.count+" 次　·　練習完成";
+   if(game.wrong.every(item=>item.reviewed))$("practiceDone").textContent='🏅 全部訂正完成！你拿到了努力勳章。'
+  }
+ });
+ return card
+}
+function finish(win){
+ if(['won','lost'].includes(game.phase))return;
+ game.phase=win?'won':'lost';held.clear();
+ $("game").classList.remove('blocked');$("questionCard").classList.add("hidden");$("roads").innerHTML="";
+ $("hint").disabled=true;$("confirm").disabled=true;
+ const records=readLeaderboard();
+ if(win){
+  sound("win");
+  records.push({won:true,level:selectedLevel,name:game.name,score:game.score,seconds:Math.floor(game.seconds),date:new Date().toISOString()});
+  records.sort((a,b)=>b.score-a.score||a.seconds-b.seconds);
+  saveLocal(boardKey,JSON.stringify(records.slice(0,10)));renderLeaderboard()
+ }
+ const shade=$("modalShade");
+ const ranks=records.slice(0,5).map((e,i)=>'<tr><td>'+(i+1)+'</td><td>'+escapeHtml(e.name)+'</td><td>'+LEVELS[e.level].name+'</td><td>'+e.score+'</td><td>'+formatTime(e.seconds)+'</td></tr>').join('');
+ const report='<h2 id="reviewTitle" tabindex="-1">錯題本（'+game.wrong.length+' 題）</h2><div id="practiceDone" role="status">'+(game.wrong.length?'每題只列一次。練習不會改變通關成績或金幣。':'五題都一次答對，做得好！')+'</div><div id="practiceList"></div>';
+ shade.innerHTML='<section class="modal journal">'+(win?'':'<div class="rest"><img src="scenery/kid'+avatarChoice+'04.png" alt=""><div><div class="ribbon">'+levelNow().name+'迷宮　·　補給站</div><h2>休息一下，再出發！</h2><p>已解開 '+game.completed+' / 5 題，得到 '+game.score+' 分。<br>本關收集的 '+game.earned+' 枚金幣都保留了。</p></div></div><div class="retryButtons"><button id="retryLevel">補滿愛心再挑戰</button><button id="practiceNow">先練錯題</button></div>')+
+ '<button id="playAgain" class="secondary">回到關卡選擇</button>'+report+
+ (win?'<h3>本機通關榜</h3><table><thead><tr><th>名次</th><th>探險家</th><th>關卡</th><th>分數</th><th>時間</th></tr></thead><tbody>'+ranks+'</tbody></table>':'<button id="retryAfter" class="continueGame">再挑戰一次</button>')+'</section>';
+ for(const row of game.wrong)$('practiceList').append(reviewEntry(row));
+ shade.classList.remove("hidden");
+ $("playAgain").onclick=()=>{held.clear();game=null;shade.classList.add("hidden");$("game").style.display="none";$("start").style.display="grid";$("hint").disabled=false;renderLevelSelector();showWallet()};
+ if(win){celebrate(selectedLevel===LEVELS.length-1);fireworks()}
+ else{
+  $("retryLevel").onclick=$("retryAfter").onclick=startGame;
+  $("practiceNow").onclick=()=>{$("reviewTitle").focus();$("reviewTitle").scrollIntoView({block:'start'})};
+  $("retryLevel").focus()
+ }
+}
+
+function update(dt,elapsed=dt){
+ if(!game||game.phase==="won"||game.phase==="lost")return;
+ game.seconds+=elapsed;
+ if(game.guiding)return;
  const p=game.player,step=p.step;
  game.clock+=dt;
  if(game.phase==="surprise"){
@@ -658,7 +834,7 @@ function update(dt){
   if(game.eventTime>.56)game.phase="cry";
  }else if(game.phase==="reward"){
   game.eventTime+=dt;
-  if(game.chest&&game.eventTime>=1.28&&!game.loot){game.loot=5;sound("coins");setStatus("打開寶箱，收集了 5 枚王城金幣！","good")}
+  if(game.chest&&game.eventTime>=1.28&&!game.opened){game.opened=true;earn(5);sound("coins");setStatus("打開寶箱，收集了 5 枚王城金幣！","good")}
   if(game.eventTime>(game.chest?2.58:1.06))advanceRoute();
  }else advanceMotion(dt);
  game.moving=p.step>step;
@@ -714,7 +890,7 @@ function advanceMotion(dt){
  const followX=game.phase==="choice"&&W<600?mix(game.stages[game.q].node.x,p.x,.47):p.x;
  game.camera.x=mix(game.camera.x,followX,1-Math.exp(-dt*6));
  game.camera.z=mix(game.camera.z,p.z,1-Math.exp(-dt*6));
- if(game.phase!=="won"&&game.phase!=="lost")game.seconds+=dt;
+
 }
 // A single floor in world coordinates. Forks, bends and entrances share the same tile grid.
 function paving(){
@@ -773,22 +949,24 @@ function drawSign(pos,i){
  roundRect(-width/2,-43,width,54,12,'#804322');
  roundRect(-width/2,-46,width,53,12,game.selected===i?'#ffcd47':'#fff6d7');
  roundRect(3-width/2,-43,width-6,47,10,game.stages[game.q].branches[i].tried?'#79675f':laneColors[i]);
- ctx.fillStyle='white';ctx.textAlign='center';ctx.font='900 18px system-ui';ctx.fillText(['↖ A','↑ B','C ↗'][i],0,-24);
+ ctx.fillStyle='white';ctx.textAlign='center';ctx.font='900 18px system-ui';ctx.fillText(H<650&&game.stages[game.q].branches[i].tried?'↶ '+LETTERS[i]:['↖ A','↑ B','C ↗'][i],0,-24);
  ctx.font='900 21px system-ui';ctx.fillText(number,0,-3);
- if(game.stages[game.q].branches[i].tried){
+ if(H>=650&&game.stages[game.q].branches[i].tried){
   roundRect(-32,-69,64,23,8,'#733429');ctx.fillStyle='white';ctx.font='bold 14px system-ui';ctx.fillText('↶ 走過',0,-52)
  }
  ctx.restore();
 }
-function avatarSize(){return Math.min(H*.265,Math.max(139*scale()*(H<=520?.86:1),Math.min(178,W*.37)))}
+function avatarSize(){return Math.min(H*.265,Math.max(58,(sceneProjection().feet-fieldTop-56)*.99),Math.max(139*scale()*(H<=520?.86:1),Math.min(178,W*.37)))}
 function roadSign(pos,i){
  const a=project(pos.x,pos.z,62),values=qNow().answers[i].match(/[0-9.]+/g)||[];
  const number=values.slice(0,2).join('、')||LETTERS[i];
- const s=Math.min(1.23,Math.max(.81,scale()*a.size)),width=number.length>4?102:78;
+ const s=Math.min(H<=520?.83:1.23,Math.max(.81,scale()*a.size)),width=number.length>4?102:78;
  a.x=clamp(a.x,width*s/2+6,W-width*s/2-6);
  const feet=project(game.player.x,game.player.z),size=avatarSize()*feet.size;
  const clearance=clamp((size*.33+width*s/2+22-Math.abs(a.x-feet.x))/22,0,1);
  a.y=mix(a.y,Math.min(a.y,feet.y-size*.91-14),clearance);
+ const tried=game.stages[game.q].branches[i].tried;
+ a.y=Math.max(a.y,fieldTop+(tried&&H>=650?69:46)*s+6);
  return {a,s,number,width};
 }
 function drawTrap(branch){
@@ -1086,7 +1264,7 @@ function garden(st){
  }
 }
 function draw(){
- if(!game)return;ctx.clearRect(0,0,W,H);drawCourtyard();ctx=layer.getContext("2d");ctx.clearRect(0,0,W,H);
+ if(!game)return;measureField();ctx.clearRect(0,0,W,H);drawCourtyard();ctx=layer.getContext("2d");ctx.clearRect(0,0,W,H);
  const stage=game.stages[game.q],roads=stage.branches;
  const visible=game.stages.slice(Math.max(levelNow().start,game.q-1),Math.min(levelNow().end,game.q+2)).reverse();
  const horizon=project(0,game.camera.z-535).y-105*scale();
@@ -1128,8 +1306,12 @@ function draw(){
  const shade=ctx.createLinearGradient(0,0,0,115);shade.addColorStop(0,"#3b262044");shade.addColorStop(1,"#3b262000");ctx.fillStyle=shade;ctx.fillRect(0,0,W,115);
 }
 function tick(now){
- if(!game)return;const dt=lastTime===null?0:clamp((now-lastTime)/1000,0,.04);lastTime=now;
- update(dt);setHud();draw();if(game.phase==="won"||game.phase==="lost")return;frameId=requestAnimationFrame(tick);
+ if(!game||game.phase==="won"||game.phase==="lost")return;
+ const elapsed=lastTime===null?0:Math.max(0,(now-lastTime)/1000);
+ lastTime=Math.max(lastTime??now,now);
+ update(Math.min(elapsed,.04),elapsed);
+ setHud();draw();
+ if(game.phase!=="won"&&game.phase!=="lost")frameId=requestAnimationFrame(tick);
 }
 function resize(){
  const r=canvas.getBoundingClientRect();W=r.width;H=r.height;DPR=Math.min(devicePixelRatio||1,2);
@@ -1163,9 +1345,9 @@ $("introHelp").addEventListener("click",()=>{const panel=$("introHelpText"),open
 document.querySelectorAll(".avatar").forEach(b=>b.addEventListener("click",()=>{enableAudio();sound("pick");avatarChoice=Number(b.dataset.avatar);document.querySelectorAll(".avatar").forEach(x=>x.setAttribute("aria-pressed",String(x===b)))}));
 $("confirm").addEventListener("click",confirmChoice);
 $("hint").addEventListener("click",()=>{if(game&&game.phase==="choice")setStatus("💡 提示："+qNow().hint,"retry")});
-$("explain").addEventListener("click",()=>{if(game&&game.phase==="choice")setStatus("📖 解析："+qNow().explain,"retry")});
+$("explain").addEventListener("click",()=>{if(game&&game.phase==="choice")showGuide()});
 $("restart").addEventListener("click",()=>{held.clear();game=null;$("modalShade").classList.add("hidden");$("game").style.display="none";$("questionCard").classList.add("hidden");$("start").style.display="grid"});
-$("world").addEventListener("pointerdown",e=>{if(game&&game.phase==="choice")nearestRoadFromScreen(e)});
+$("world").addEventListener("pointerdown",e=>{if(game&&game.phase==="choice"&&!game.guiding)nearestRoadFromScreen(e)});
 document.addEventListener("keydown",e=>{
  if(e.target.closest?.(".mute")&&(e.key==="Enter"||e.key===" "))return;
  if(!game||game.phase==="won"||game.phase==="lost"||!$("modalShade").classList.contains("hidden"))return;
@@ -1183,8 +1365,3 @@ renderLeaderboard();renderLevelSelector();
 </script>
 </body>
 </html>
-
-
-
-
-
