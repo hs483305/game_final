@@ -776,6 +776,7 @@ function startGame(){
  setHud();resize();syncMusic();lastTime=null;draw();frameId=requestAnimationFrame(tick);
 }
 function showQuestion(){
+ if(game)game.hintUsed=false;
  document.querySelector(".sidePanel").scrollTop=0;$("questionCard").scrollTop=0;
  const q=qNow();
  $("explain").classList.add("hidden");
@@ -1672,7 +1673,7 @@ $("setup").addEventListener("submit",e=>{e.preventDefault();startGame()});
 $("introHelp").addEventListener("click",()=>{const panel=$("introHelpText"),open=panel.classList.contains("hidden");panel.classList.toggle("hidden",!open);$("introHelp").setAttribute("aria-expanded",String(open));$("introHelp").textContent=open?"收起操作提示":"怎麼玩？"});
 document.querySelectorAll(".avatar").forEach(b=>b.addEventListener("click",()=>{enableAudio();sound("pick");avatarChoice=Number(b.dataset.avatar);document.querySelectorAll(".avatar").forEach(x=>x.setAttribute("aria-pressed",String(x===b)))}));
 $("confirm").addEventListener("click",confirmChoice);
-$("hint").addEventListener("click",()=>{if(game&&game.phase==="choice")setStatus("💡 提示："+qNow().hint,"retry")});
+$("hint").addEventListener("click",()=>{if(game&&game.phase==="choice"){game.hintUsed=true;game.totalHints=(game.totalHints||0)+1;setStatus("💡 提示："+qNow().hint,"retry")}});
 $("explain").addEventListener("click",()=>{if(game&&game.phase==="choice")showGuide()});
 $("restart").addEventListener("click",()=>{held.clear();game=null;syncMusic();$("modalShade").classList.add("hidden");$("game").style.display="none";$("questionCard").classList.add("hidden");$("start").style.display="grid"});
 $("world").addEventListener("pointerdown",e=>{if(game&&game.phase==="choice"&&!game.guiding)nearestRoadFromScreen(e)});
