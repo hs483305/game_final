@@ -1,4 +1,4 @@
-const GAS_WEB_APP_URL = "https://script.google.com/macros/s/你的部署ID/exec";
+const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycby5rdi6drjHgFmLpWKLMyZAyPz_UI5BvwkfSq7S6dNGMKvBycWED9_9JMeBzZkoWPin/exec";
 
 function sendToTeacherSheet(payload) {
   if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes("https://script.google.com/macros/s/AKfycby5rdi6drjHgFmLpWKLMyZAyPz_UI5BvwkfSq7S6dNGMKvBycWED9_9JMeBzZkoWPin/exec")) return;
