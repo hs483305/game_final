@@ -818,6 +818,19 @@ function confirmChoice(){
  game.choice=game.selected;game.trapTriggered=false;
  const br=game.stages[game.q].branches[game.choice],q=qNow();
  game.isCorrect=game.choice===q.correct;
+ if (typeof sendToTeacherSheet === "function") {
+  const prevMiss = game.wrong.find(row => row.q === game.q);
+  const localQ = game.q - levelNow().start + 1;
+  sendToTeacherSheet({
+   recordType: "step",
+   playerName: game.name,
+   roadIndex: `${levelNow().name} 第 ${localQ} 路口`,
+   shapeType: q.title,
+   resultStatus: !prevMiss ? (game.isCorrect ? "首次答對" : "首次答錯") : (game.isCorrect ? "訂正答對" : "再次答錯"),
+   selectedOption: `${LETTERS[game.choice]}. ${q.answers[game.choice]}`,
+   usedHint: Boolean(game.hintUsed)
+  });
+ }
  game.route=game.isCorrect?br.full:br.path;
  // Never cut directly across a divider when confirming while still walking.
  game.walkRoute=null;game.autoWalkChoice=null;
