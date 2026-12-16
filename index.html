@@ -1059,6 +1059,21 @@ function reviewEntry(row){
 function finish(win){
  if(['won','lost'].includes(game.phase))return;
  game.phase=win?'won':'lost';syncMusic();held.clear();
+ if (typeof sendToTeacherSheet === "function") {
+  const correctedCount = game.wrong.filter(r => r.corrected).length;
+  const firstTryCount = Math.max(0, game.completed - correctedCount);
+  const wrongSummary = game.wrong.map(r => `${QUESTIONS[r.q].title}(錯選:${r.attempts.join("、")})`).join("；") || "全對無錯題";
+  sendToTeacherSheet({
+   recordType: "summary",
+   playerName: game.name,
+   character: `${avatarChoice === 0 ? "小橙" : "小晴"}（${levelNow().name}-${win ? "通關" : "未通關"}）`,
+   score: game.score,
+   coins: game.earned,
+   elapsedSeconds: Math.floor(game.seconds),
+   firstTryCount: firstTryCount,
+   hintCount: `${game.totalHints || 0}次｜${wrongSummary}`
+  });
+ }
  $("game").classList.remove('blocked');$("questionCard").classList.add("hidden");$("roads").innerHTML="";
  $("hint").disabled=true;$("confirm").disabled=true;
  const records=readLeaderboard();
