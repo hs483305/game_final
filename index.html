@@ -183,8 +183,8 @@ button:focus-visible,input:focus-visible{outline:3px solid #efb545;outline-offse
 #start .setup h2{margin:0 0 13px;color:#174e74;font-weight:900;font-size:27px}
 #start .label{font-size:15px;margin:15px 0 6px;color:#663e24}
 #start #seat{border-color:#e9d7ba;height:46px}
-#start .avatar{position:relative;display:flex;justify-content:center;align-items:center;padding:6px 8px 6px 0;border:2px solid #f1d6b1;background:#fff2dc;font-size:18px;color:#78452a;min-width:0}
-#start .avatar img{width:clamp(76px,8vw,106px);height:auto;margin:0 -7px 0 -15px}
+#start .avatar{position:relative;display:flex;justify-content:center;align-items:center;padding:6px 8px;border:2px solid #f1d6b1;background:#fff2dc;font-size:18px;color:#78452a;min-width:0}
+#start .avatar img{width:clamp(76px,8vw,106px);height:auto;margin:0}
 #start .avatar[aria-pressed=true]{background:#fff0b8;border-color:#ea8816;box-shadow:0 3px #e6a647}
 #start .avatar[aria-pressed=true]:after{content:"✓";position:absolute;right:5px;top:4px;font-size:13px;background:#bd5319;color:#fff;border-radius:50%;width:21px;line-height:21px}
 #start .levelButton{background:#eee9dd;color:#695f51;opacity:1;font-size:15px;line-height:1.4;min-height:64px}
@@ -428,14 +428,16 @@ button:focus-visible,input:focus-visible{outline:3px solid #efb545;outline-offse
  <div class="startCard">
   <header class="welcome">
    <button class="mute" type="button"></button><button class="musicSwitch" type="button"></button><div class="mast"><div class="expedition">★　王 城 探 險 隊　★</div><h1>面積<span>迷宮</span></h1><p>闖過五個路口，帶著寶藏回王城！</p></div>
-   <img class="cover" src="封面.jpg" alt="小橙和小晴在王城入口等你">
+   <img class="cover" src="封面.jpg" alt="兩位探險家在王城入口等你">
    <details class="guide"><summary>公式小抄</summary><ul class="learningTargets"><li><b>三角形</b><span>底 × 高 ÷ 2</span></li><li><b>平行四邊形</b><span>底 × 垂直高</span></li><li><b>梯形</b><span>（上底＋下底）× 高 ÷ 2</span></li></ul></details>
   </header>
   <form id="setup" class="setup">
    <h2>選擇探險家</h2>
-   <label class="label" for="seat">探險家名字</label><input id="seat" maxlength="16" placeholder="輸入名字或座號（選填）" autocomplete="off">
+   <label class="label" for="seat">座號＋姓名</label>
+   <input id="seat" maxlength="16" placeholder="例如：31小岑" autocomplete="off" required
+          pattern="\s*[0-9０-９]+\s*\p{L}.*" title="請先輸入座號，再輸入姓名，例如：31小岑">
    
-   <div class="walletRow"><div id="wallet"></div><button type="button" id="openShop">♛ 王城商店</button></div><div class="avatars"><button type="button" class="avatar" data-avatar="0" aria-pressed="true"><img src="scenery/kid004.png?v=4">小橙</button><button type="button" class="avatar" data-avatar="1" aria-pressed="false"><img src="scenery/kid104.png?v=4">小晴</button></div>
+   <div class="walletRow"><div id="wallet"></div><button type="button" id="openShop">♛ 王城商店</button></div><div class="avatars"><button type="button" class="avatar" data-avatar="0" aria-pressed="true"><img src="scenery/kid004.png?v=4" alt="探險家一"></button><button type="button" class="avatar" data-avatar="1" aria-pressed="false"><img src="scenery/kid104.png?v=4" alt="探險家二"></button></div>
    <span class="label">王城地圖　<small>連續 3 題一次答對就開寶箱</small></span>
    <div id="levelSelect" class="levelSelect" role="group" aria-label="選擇關卡"></div>
    <div class="introActions"><button id="startButton" class="introStart" type="submit">▶　開始冒險</button><button id="introHelp" type="button" aria-expanded="false">怎麼玩？</button></div>
@@ -462,7 +464,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #efb545;outline-offse
  <div class="shopLayout">
   <section class="mirror">
    <div class="platform"><canvas id="tryOn" width="400" height="370" aria-label="造型試穿預覽"></canvas></div>
-   <div class="mirrorControls"><button id="rotateHero"></button><button id="switchHero"></button></div>
+   <div class="mirrorControls"><button id="rotateHero"></button><button id="switchHero">更換角色</button></div>
    <p id="equipped"></p>
   </section>
   <section class="shelves">
@@ -563,7 +565,10 @@ function readLeaderboard(){
   return Array.isArray(rows)?rows.filter(r=>r?.won===true&&Number.isFinite(r.score)&&Number.isFinite(r.seconds)&&LEVELS[r.level]):[]
  }catch{return []}
 }
-function playerName(){return $("seat").value.trim()||"小小探險家"}
+function playerName(){
+ const input=$("seat").value.trim().replace(/[０-９]/g,d=>d.normalize("NFKC"));
+ return input.replace(/^(\d+)\s+/,"$1")||"小小探險家";
+}
 function coinKey(name){return "mazeCoinsV1:"+name}
 "use strict";
 const goods=[
@@ -666,7 +671,6 @@ function redrawShop(message=''){
  $('collection').textContent='收藏 '+owned.length+' / '+goods.length;
  for(const b of boutique.querySelectorAll('[data-tab]'))b.setAttribute('aria-pressed',b.dataset.tab===category);
  $('rotateHero').textContent=angle===4?'看背面':'看正面';
- $('switchHero').textContent='換成'+(shopAvatar?'小橙':'小晴');
  $('wares').replaceChildren();
  const list=goods.filter(item=>category==='owned'?owned.includes(item.id):category==='pet'?item.slot==='pet':item.slot!=='pet');
  for(const item of list){
@@ -734,9 +738,14 @@ function dressWinner(panel){
 
 function balance(name){return profile(name).coins}
 function showWallet(){
- $("wallet").textContent="🪙 "+balance(playerName())+" 枚金幣　·　本機依名字或座號保存"
+ $("wallet").textContent="🪙 "+balance(playerName())+" 枚金幣　·　本機依座號與姓名保存"
 }
-$("seat").addEventListener("input",showWallet);showWallet();
+$("seat").addEventListener("input",()=>{
+ const seat=$("seat");
+ seat.setCustomValidity("");
+ if(!seat.validity.valid)seat.setCustomValidity(seat.title);
+ showWallet();
+});showWallet();
 function earn(n){
  const data=profile(game.name);data.coins+=n;
  game.earned+=n;game.loot=data.coins;
