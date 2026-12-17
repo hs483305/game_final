@@ -1075,7 +1075,6 @@ function finish(win){
   sendToTeacherSheet({
    recordType: "summary",
    playerName: game.name,
-   character: `${avatarChoice === 0 ? "探險家一" : "探險家二"}（${levelNow().name}-${win ? "通關" : "未通關"}）`,
    score: game.score,
    coins: game.earned,
    elapsedSeconds: Math.floor(game.seconds),
