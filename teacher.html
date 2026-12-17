@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>王城探險隊｜全班成績</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f5;color:#163737;font:15px/1.55 "Microsoft JhengHei",sans-serif;font-variant-numeric:tabular-nums}
+header{background:#103f40;color:white}main,.wrap{max-width:1280px;margin:auto;padding:20px 4%}.row,nav,.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.row{justify-content:space-between}.brand{font-weight:bold;letter-spacing:1px}.brand svg{width:33px;fill:#f9cf75}
+h1,h2,p{margin:0}h1{font-size:27px}h2{font-size:18px}small,#info,footer{color:#577270;font-size:13px}#state{color:#bff1de;font-size:14px}button,input,select{background:white;border:1px solid #cddbd8;border-radius:9px;font:inherit;color:inherit;padding:8px 12px;max-width:100%}button,select{cursor:pointer}button:hover{background:#e1f6ed}button:disabled{opacity:.6}header button{color:#143e3e}#notice{background:#fff3ce;padding:10px 15px;border-radius:10px;margin-bottom:16px;color:#77501a}
+.cards,.charts{display:grid;gap:14px;margin:18px 0;grid-template-columns:repeat(4,1fr)}.charts{grid-template-columns:1fr 1fr}
+article,section{background:white;border:1px solid #dde8e5;border-radius:16px;padding:18px;box-shadow:0 3px 6px #173f4005}
+article b{font:bold 34px/1.5 Arial;display:block;color:#0a756a}article:first-child{background:#136962;color:white}article:first-child b,article:first-child small{color:white}
+.bar{display:grid;grid-template-columns:105px 1fr 56px;align-items:center;gap:10px;margin-top:11px;font-size:14px}.bar span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.bar b{text-align:right}i{height:10px;background:#edf3f2;border-radius:10px;overflow:hidden}em{display:block;background:#28a38e;height:100%;border-radius:10px}.warm em{background:#eea950}
+.scroll{overflow:auto;max-height:490px;margin-top:14px}table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap}td,th{padding:11px;border-bottom:1px solid #edf2f1}th{background:#eef5f3;position:sticky;top:0;font-size:13px;cursor:pointer}td:first-child,th:first-child{text-align:left;font-weight:bold}td:nth-child(2){color:#087466;font-weight:bold}tr:hover{background:#f7faf9}footer{margin:14px 0}#search{width:170px}.empty{color:#728380;padding:16px 0}
+@media(max-width:850px){.cards{grid-template-columns:1fr 1fr}.charts{grid-template-columns:1fr}article,section{padding:13px}.row,nav{gap:8px}.cards{gap:8px}h1{font-size:23px}article b{font-size:29px}input,select,button{padding:7px;font-size:14px}}
+</style>
+<header><div class="wrap row"><div class="brand"><svg viewBox="0 0 40 36" aria-hidden="true"><path d="M2 4h5v5h4V4h5v11h8V4h5v5h4V4h5v14h-3v15H24v-7a4 4 0 0 0-8 0v7H5V18H2z"/></svg>王城探險隊　/　教師端</div><nav><span id="state" role="status"></span><button id="refresh">↻ 更新</button></nav></div></header>
+<main>
+<div id="notice" hidden></div>
+<div class="row"><h1>全班成績</h1><nav><select id="day" aria-label="日期"><option value="today">今天</option><option value="all">全部日期</option></select><input id="date" type="date" aria-label="指定日期"><select id="mode" aria-label="計分方式"><option value="latest">每人最新成績</option><option value="best">每人最高成績</option></select></nav></div>
+<div class="cards" id="cards"></div>
+<div class="charts"><section><h2>成績分布</h2><small>每人計一次，滿分 500 分</small><div id="dist"></div></section><section><h2>需要複習的題目</h2><small>首次答錯率最高的 4 題，包含尚未結算的作答</small><div class="warm" id="topics"></div></section></div>
+<section><div class="row"><h2>學生明細 <small id="count"></small></h2><nav><input type="search" id="search" placeholder="搜尋座號或姓名" aria-label="搜尋座號或姓名"><select id="filter" aria-label="篩選"><option value="all">全部學生</option><option value="done">已有成績</option><option value="pending">尚無成績</option></select><button id="csv">匯出 CSV</button></nav></div>
+<div class="scroll"><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></div></section>
+<footer id="info"></footer><footer>以座號及姓名合併紀錄，排除 00 開頭的測試帳號。每次結算為單一關卡，包含未通關紀錄。尚無成績者不列入平均。首次答對率只計首次作答，排除訂正。時間採台北時區。</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id),live=!!window.google?.script?.run
+const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei'}).format(new Date())
+let data=[[],[]],visible=[],sort=0,dir=1,busy=false
+const labels=['座號姓名','得分','結算次數','一次答對','提示次數','金幣','用時','最近活動']
+function node(tag,txt){let el=document.createElement(tag);el.textContent=txt;return el}
+function demo(){
+ const a=[],b=[]
+ ;['01小安','02小禾','03小樹','04小溪','05小雨','06小光','07小海','08小米','09小森','10小星','11小滿','12小新'].forEach((n,i)=>{
+ const t=today()+' 10:'+String(10+i)+':00',first=[5,3,1,2,4,3,5,4,2,1,5,2][i],done=i%4===2?3:5
+ if(i<10)a.push([t,n,first*100+(done-first)*80,done*2+first,35+i*6,first,i%4+'次'])
+ ;['三角形','梯形','平行四邊形','複合圖形','長方形'].slice(0,done).forEach((q,j)=>b.push([t,n,'',q,j<first?'首次答對':'首次答錯']))
+ })
+ a.unshift([today()+' 09:30:00','02小禾',500,15,40,5,'0次'])
+ return [a,b]
+}
+function bars(id,items,total,unit){
+ const box=$(id);box.replaceChildren()
+ if(!total){box.append(node('p','此時段尚無紀錄'));return}
+ for(const [key,v] of items){
+ const row=node('div',''),track=node('i',''),fill=node('em',''),title=node('span',key)
+ title.title=key;row.className='bar';fill.style.width=v/total*100+'%';track.append(fill);row.append(title,track,node('b',v+unit));box.append(row)
+ }
+}
+function render(){
+ const day=$('day').value==='today'?today():$('day').value==='all'?'':$('date').value
+ const people=new Map(),topics=new Map();let right=0,tries=0
+ data.forEach((rows,k)=>{for(const r of rows){
+ const t=String(r[0]),name=String(r[1]??'').trim()
+ if(!name||/^00/.test(name)||!t.startsWith(day))continue
+ if(!people.has(name))people.set(name,{name,last:t,num:0})
+ const p=people.get(name);if(t>p.last)p.last=t
+ if(!k){
+ if(r[2]===''||!Number.isFinite(+r[2]))continue
+ p.num++
+ if(!p.r||($('mode').value==='best'&&+p.r[2]!==+r[2]?+r[2]>+p.r[2]:t>=p.r[0]))p.r=r
+ }else if(['首次答對','首次答錯'].includes(r[4])){
+ const key=r[3]||'未分類',q=topics.get(key)||[0,0];q[1]++;tries++
+ if(r[4]==='首次答對')right++;else q[0]++
+ topics.set(key,q)
+ }
+ }})
+ const list=[...people.values()],scores=list.filter(p=>p.r).map(p=>+p.r[2]),num=scores.length
+ $('cards').replaceChildren()
+ for(const [title,v,sub] of [['參與人數',list.length,'有答題或結算紀錄'],['已有成績',num,(list.length-num)+' 人尚無成績'],['班級平均',num?(scores.reduce((a,b)=>a+b,0)/num).toFixed(1):'—',$('mode').selectedOptions[0].text],['首次答對率',tries?Math.round(right/tries*100)+'%':'—',right+' / '+tries+' 次首次作答']]){
+ const c=node('article',title);c.append(node('b',v),node('small',sub));$('cards').append(c)
+ }
+ bars('dist',[['500',500],['400–499',400],['300–399',300],['0–299',0]].map(([key,min],i)=>[key,scores.filter(s=>s>=min&&s<[501,500,400,300][i]).length]),num,' 人')
+ bars('topics',[...topics].map(([k,[x,y]])=>[k,Math.round(x/y*100)]).sort((a,b)=>b[1]-a[1]).slice(0,4),tries?100:0,'%')
+ const f=$('filter').value,word=$('search').value.trim().toLowerCase()
+ visible=list.filter(p=>p.name.toLowerCase().includes(word)&&(f==='all'||!!p.r===(f==='done'))).map(({name,r,num,last})=>[name,r?+r[2]:null,num,r?+r[5]:null,r?parseInt(r[6])||0:null,r?+r[3]:null,r?+r[4]:null,last.slice(5)])
+ visible.sort((a,b)=>a[sort]==null?(b[sort]==null?0:1):b[sort]==null?-1:dir*String(a[sort]).localeCompare(String(b[sort]),'zh-Hant',{numeric:true}))
+ $('count').textContent=visible.length+' 人';$('csv').disabled=!visible.length
+ $('head').replaceChildren();$('body').replaceChildren()
+ labels.forEach((title,i)=>{let th=node('th',title+(i===sort?(dir===1?' ↑':' ↓'):''));th.tabIndex=0;th.onclick=()=>{dir=sort===i?-dir:i?-1:1;sort=i;render()};th.onkeydown=e=>{if(e.key==='Enter')th.click()};$('head').append(th)})
+ for(const row of visible){let tr=node('tr','');row.forEach((x,i)=>tr.append(node('td',x==null?(i===1?'尚無成績':'—'):i===6?x+' 秒':i===3?x+' / 5':x)));$('body').append(tr)}
+ if(!visible.length){let tr=node('tr',''),td=node('td','沒有符合條件的紀錄');td.colSpan=8;tr.append(td);$('body').append(tr)}
+ $('info').textContent='搜尋和狀態篩選只影響明細與匯出。點選欄名可排序。'
+}
+$('day').append(new Option('指定日期','custom'))
+$('date').value=today();$('date').hidden=true
+$('day').onchange=()=>{$('date').hidden=$('day').value!=='custom';render()}
+for(const k of ['date','mode','filter','search'])$(k).oninput=render
+$('csv').onclick=()=>{
+ const quote=x=>'"'+String(x??'').replace(/^([\s]*[=+@-])/,"'$1").replaceAll('"','""')+'"'
+ const text=[labels.map(s=>s==='用時'?'用時（秒）':s),...visible].map(row=>row.map(quote).join(',')).join('\r\n')
+ const a=node('a','');a.href=URL.createObjectURL(new Blob(['\ufeff'+text],{type:'text/csv;charset=utf-8'}));a.download=(live?'':'示範-')+'全班成績-'+today()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+function refresh(){
+ if(busy)return
+ if(!live){data=demo();$('state').textContent='示範模式';$('notice').hidden=false;$('notice').textContent='目前使用虛構資料。請從 Google 試算表的「王城探險隊」選單開啟即時統計。';render();return}
+ busy=true;$('refresh').disabled=true;$('state').textContent='讀取中…'
+ const finish=()=>{busy=false;$('refresh').disabled=false}
+ google.script.run.withSuccessHandler(rows=>{finish();showRows(rows)})
+ .withFailureHandler(err=>{finish();showError(err.message)}).readCastleGrades()
+}
+let lastRead='',firstError=''
+function showRows(rows){
+ data=rows;lastRead=new Date().toLocaleTimeString('zh-TW');firstError=''
+ $('notice').hidden=true;render();$('state').textContent='每 15 秒更新 · '+lastRead
+}
+function showError(message){
+ $('state').textContent='更新失敗';$('notice').hidden=false
+ $('notice').textContent=(lastRead?'目前顯示 '+lastRead+' 的資料。可關閉視窗後從試算表選單重新開啟。':firstError)+'視窗更新失敗：'+message
+}
+const seed="__CASTLE_INITIAL__"
+if(live && seed.startsWith('%')){
+ const initial=JSON.parse(decodeURIComponent(seed))
+ if(initial.rows)showRows(initial.rows)
+ else{
+  firstError='選單初次讀取失敗：'+initial.error+'。'
+  $('notice').hidden=false;$('notice').textContent=firstError;$('state').textContent='讀取失敗';$('csv').disabled=true
+ }
+}else refresh()
+$('refresh').onclick=refresh
+if(live)setInterval(()=>{if(!document.hidden)refresh()},15000)
+</script>
+</html>
