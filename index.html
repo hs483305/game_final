@@ -36,7 +36,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #efb545;outline-offse
 .prompt{margin:0;font-size:clamp(18px,2.1vw,23px);line-height:1.4;font-weight:850}
 .playGrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,.85fr);gap:10px}
 .scene{position:relative;height:min(58vh,610px);min-height:380px;border-radius:20px;overflow:hidden;border:1px solid #cbdac5;background:#c4d9b7}
-#world{width:100%;height:100%;display:block;touch-action:none}
+#world{width:100%;height:100%;display:block;touch-action:manipulation}
 .sceneTag{position:absolute;top:12px;left:12px;background:#fff9e9e8;border-radius:18px;padding:7px 11px;font-size:13px;font-weight:850}
 .sidePanel{display:flex;flex-direction:column;gap:9px;background:var(--cream);border:1px solid white;border-radius:20px;padding:12px}
 .chooseTitle{font-weight:900;font-size:17px}.roads{display:grid;gap:7px}
@@ -60,7 +60,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #efb545;outline-offse
 /* 滿版遊戲：場景鋪滿視窗，題目、答案與控制都浮在遊戲畫面之內。 */
 #game{position:fixed;inset:0;z-index:1;display:none;width:100vw;height:100dvh;max-width:none;margin:0;padding:0;overflow:hidden;background:#acc69f}
 .scene{position:absolute;inset:0;width:100%;height:100%;min-height:0;border:0;border-radius:0;overflow:hidden;background:#bfd4b3}
-#world{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#world{position:absolute;inset:0;width:100%;height:100%}
 .hud{position:absolute;z-index:3;top:10px;left:12px;right:12px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0;pointer-events:none}
 .brand{font-size:18px;margin-right:auto;color:#234c3e;text-shadow:0 1px 0 #fff}
 .badge{pointer-events:none;background:#fff9e9ed;border-color:#d5dfce;padding:8px 11px;font-size:13px;box-shadow:0 2px 9px #183c2920}
@@ -529,7 +529,7 @@ function makeStages(){
    const bend=[32,-34,24,-29,36][i%5],continuation=pt(node.x+side*190+bend,node.z-410);
    /* 路牌立在道路中心線、靠近路口；角色會在牌前的 approach 停下。 */
    const sign=pt(mix(approach.x,fork.x,.8),mix(approach.z,fork.z,.8));
-   const endpoint=j===q.correct?pt(next.x,next.z+190):pt(node.x+side*190,node.z-510);
+   const endpoint=pt(node.x+side*190,node.z-510);
    const full=[node,mouth,approach,fork,pt(node.x+side*190,node.z-345),continuation,pt(continuation.x,node.z-465),endpoint];
    const visual=full;
    const wrongPath=[node,mouth,approach,side?fork:pt(node.x,node.z-185),trapPos];
@@ -864,7 +864,7 @@ function measureField(){
 function scale(){return Math.min(1.62,Math.max(.84,W/670),Math.max(.8,H/415))}
 function sceneProjection(){
  const s=scale(),slope=s*.87,feet=Math.min(H*(H<=520?.665:.715),fieldBottom-Math.min(32,H*.054));
- return {scale:s,slope,feet,range:(feet-H*.265)/slope};
+ return {scale:s,slope,feet,range:Math.max(1,(feet-H*.265)/slope)};
 }
 function closestOnSegment(p,a,b){
  const dx=b.x-a.x,dz=b.z-a.z,t=clamp(((p.x-a.x)*dx+(p.z-a.z)*dz)/(dx*dx+dz*dz),0,1);
@@ -1602,11 +1602,12 @@ function walls(stage){
   }
  }
 }
-function garden(st){
+function garden(st,concealFarEnd){
  const {x,z}=st.node;
  for(const d of [-1,1])for(let row=0;row<13;row++){
   const dz=-416+row*48,depth=z+dz-game.camera.z;
-  if(depth< -500||depth>H/scale())continue;
+  // 牌後的遠景灌木在選路前不繪製，避免從城牆淡出處透出。
+  if((concealFarEnd&&dz< -175)||depth< -500||depth>H/scale())continue;
   const edge=dz< -48?laneAt(st.branches[1+d],z+dz)+d*167:x+d*(dz<56?281:281-(dz-56)*.72);
   for(let j=0;j<5;j++){
    const seed=row*7+j*37+d;
@@ -1631,13 +1632,15 @@ function garden(st){
 function draw(){
  if(!game)return;measureField();ctx.clearRect(0,0,W,H);drawCourtyard();ctx=layer.getContext("2d");ctx.clearRect(0,0,W,H);
  const stage=game.stages[game.q],roads=stage.branches;
- const visible=game.stages.slice(Math.max(levelNow().start,game.q-1),Math.min(levelNow().end,game.q+2)).reverse();
+ // 下一個路口的橫向位置會透露答案，確認走對路後才繪製。
+ const advancing=game.phase==="reward" || (game.phase==="outbound" && game.isCorrect);
+ const visible=game.stages.slice(Math.max(levelNow().start,game.q-1),Math.min(levelNow().end,game.q+(advancing?2:1))).reverse();
  const horizon=project(0,game.camera.z-535).y-105*scale();
  ctx.save();ctx.beginPath();ctx.rect(0,horizon,W,H);ctx.clip();
  const floor=ctx.createLinearGradient(0,horizon,0,H);
  floor.addColorStop(0,'#ffd797');floor.addColorStop(1,'#e9a160');
  ctx.fillStyle=floor;ctx.fillRect(0,horizon,W,H);
- paving();visible.forEach(garden);
+ paving();visible.forEach(st=>garden(st,st===stage&&!advancing&&game.choice===null));
  ctx.restore();
  if(game.phase==="choice"&&game.selected!==null){
   const b=roads[game.selected];trail([stage.node,b.mouth,b.approach]);
@@ -1666,7 +1669,7 @@ function draw(){
   }
   roundRect(-52,-181,104,33,10,"#8c3922");ctx.fillStyle="#ffe29a";ctx.font="900 17px system-ui";ctx.textAlign="center";ctx.fillText("♛  出口  ♛",0,-159);ctx.restore();
  }
- if(game.choice!==null&&game.phase!=="choice")drawTrap(roads[game.choice]);
+ if(game.choice!==null&&!game.isCorrect&&game.phase!=="choice"&&game.phase!=="arrival")drawTrap(roads[game.choice]);
  drawAvatar();
  const shade=ctx.createLinearGradient(0,0,0,115);shade.addColorStop(0,"#3b262044");shade.addColorStop(1,"#3b262000");ctx.fillStyle=shade;ctx.fillRect(0,0,W,115);
 }
@@ -1679,7 +1682,10 @@ function tick(now){
  if(game.phase!=="won"&&game.phase!=="lost")frameId=requestAnimationFrame(tick);
 }
 function resize(){
- const r=canvas.getBoundingClientRect();W=r.width;H=r.height;DPR=Math.min(devicePixelRatio||1,2);
+ const r=canvas.getBoundingClientRect();
+ if(!r.width||!r.height)return;
+ W=r.width;H=r.height;DPR=Math.min(devicePixelRatio||1,2);
+ if(canvas.width===Math.round(W*DPR)&&canvas.height===Math.round(H*DPR)&&layer.width===canvas.width&&layer.height===canvas.height)return;
  canvas.width=Math.max(1,Math.round(W*DPR));canvas.height=Math.max(1,Math.round(H*DPR));layer.width=canvas.width;layer.height=canvas.height;view.setTransform(DPR,0,0,DPR,0,0);layer.getContext("2d").setTransform(DPR,0,0,DPR,0,0);
 }
 function nearestRoadFromScreen(e){
@@ -1712,7 +1718,10 @@ $("confirm").addEventListener("click",confirmChoice);
 $("hint").addEventListener("click",()=>{if(game&&game.phase==="choice"){game.hintUsed=true;game.totalHints=(game.totalHints||0)+1;setStatus("💡 提示："+qNow().hint,"retry")}});
 $("explain").addEventListener("click",()=>{if(game&&game.phase==="choice")showGuide()});
 $("restart").addEventListener("click",()=>{held.clear();game=null;syncMusic();$("modalShade").classList.add("hidden");$("game").style.display="none";$("questionCard").classList.add("hidden");$("start").style.display="grid"});
-$("world").addEventListener("pointerdown",e=>{if(game&&game.phase==="choice"&&!game.guiding)nearestRoadFromScreen(e)});
+// Let the browser resolve pinches and pans before treating a tap as a road choice.
+canvas.addEventListener("click",e=>{
+ if(game&&game.phase==="choice"&&!game.guiding)nearestRoadFromScreen(e);
+});
 document.addEventListener("keydown",e=>{
  if(boutique.open)return;
  if(e.target.closest?.(".mute,.musicSwitch")&&(e.key==="Enter"||e.key===" "))return;
@@ -1724,7 +1733,17 @@ document.addEventListener("keydown",e=>{
 });
 document.addEventListener("keyup",e=>{const k=e.key.toLowerCase();held.delete(({arrowup:"up",arrowdown:"down",arrowleft:"left",arrowright:"right"})[k]||k)});
 window.addEventListener("blur",()=>held.clear());
-window.addEventListener("resize",()=>{resize();if(game)draw()});
+let resizeFrame=0;
+function scheduleResize(){
+ if(!game||resizeFrame)return;
+ resizeFrame=requestAnimationFrame(()=>{
+  resizeFrame=0;
+  if(game){resize();draw()}
+ });
+}
+window.addEventListener("resize",scheduleResize);
+window.visualViewport?.addEventListener("resize",scheduleResize);
+if(window.ResizeObserver)new ResizeObserver(scheduleResize).observe(canvas);
 function onArrivalQuestion(){if(game&&game.phase==="choice")showQuestion()}
 resize();
 renderLeaderboard();renderLevelSelector();
